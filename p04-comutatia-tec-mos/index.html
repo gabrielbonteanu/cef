@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comutația TEC-MOS</title>
+<meta name="claude:search" content="Aplicație interactivă în limba română despre comutația tranzistorului cu efect de câmp MOS între blocare și regiunea de triodă, pentru cursul Circuite electronice fundamentale. Cititorul modifică nivelul de comandă, rezistoarele din grilă și din drenă, alimentarea, tensiunea de prag și capacitățile C_gs, C_gd și C_ds și urmărește formele de undă e_G, i_G, v_GS, i_D și v_DS, intervalele comutației directe și inverse, platoul tensiunii de grilă, timpii t_d, t_f, t_on și timpii de propagare, precum și punctul de funcționare în planul caracteristicilor de ieșire.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+  --page:#eceff3;--panel:#ffffff;--panel-2:#f4f6f8;--ink:#1a2130;--ink-2:#3a4354;--muted:#5b6577;--rule:#d7dce3;--rule-2:#bcc4cf;--focus:#3451c6;
+  --q1:#2f5bd3;--q1-tint:#e4ebfb;--q1-ink:#2143a8;--q2:#1f8b51;--q2-tint:#e0f2e7;--q2-ink:#146a3c;
+  --fw:#1f8b51;--fw-tint:#e0f2e7;--fw-ink:#146a3c;--rv:#cc3a31;--rv-tint:#fbe4e2;--rv-ink:#9f261f;--eq:#5b6577;--eq-tint:#eef1f5;--eq-ink:#3a4354;
+  --plot-bg:#ffffff;--axis:#283041;--grid:#e3e7ec;--wire:#212938;--led:#f2a516;--am:#a8650a;--am-tint:#fbefd6;--am-ink:#7d4a04;--volt:#2452c9;--amp:#c2362d;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --q1:#7d9bff;--q1-tint:#1c2542;--q1-ink:#b6c5ff;--q2:#3cc47c;--q2-tint:#18301f;--q2-ink:#86e3b0;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--grid:#262c37;--wire:#c8cfda;--led:#ffc24a;--am:#e6a43c;--am-tint:#33270f;--am-ink:#f3c57a;--volt:#86a6ff;--amp:#ff7a70;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --q1:#7d9bff;--q1-tint:#1c2542;--q1-ink:#b6c5ff;--q2:#3cc47c;--q2-tint:#18301f;--q2-ink:#86e3b0;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--grid:#262c37;--wire:#c8cfda;--led:#ffc24a;--am:#e6a43c;--am-tint:#33270f;--am-ink:#f3c57a;--volt:#86a6ff;--amp:#ff7a70;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.45 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+sub,sup{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.26em}sup{top:-.45em}
+.app{max-width:1720px;margin:0 auto;padding:14px clamp(10px,1.6vw,22px) 20px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 28px;margin-bottom:12px}
+h1{margin:0;font-size:clamp(22px,2.1vw,30px);line-height:1.12;font-weight:600;letter-spacing:-.012em}
+.lede{margin:5px 0 0;color:var(--muted);max-width:86ch}
+.params{margin:0;padding:6px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--panel);font-weight:500;color:var(--ink-2);white-space:nowrap}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(340px,430px);align-items:start}
+@media (min-width:1061px){.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}}
+.pane{background:var(--panel);border:1px solid var(--rule);border-radius:10px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px 6px}
+h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+h3{margin:0 0 7px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.anim,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tools{padding:8px 14px 12px}
+.tb{display:inline-flex;align-items:center;gap:6px;margin-left:8px}
+.tb output{min-width:6.2em;text-align:center;font-weight:600}
+.tb .lab{color:var(--muted);font-size:13.5px}
+.rate{margin:2px 14px 4px;font-size:13.5px;color:var(--muted)}
+.cv{position:relative}.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.stagecv{aspect-ratio:1.62/1;margin:0 6px}.stagecv.six{aspect-ratio:1.18/1}
+.schwrap{overflow-x:auto}
+.sch{display:block;width:min(100%,660px);min-width:470px;height:auto;margin:2px auto 0;padding:0 10px}
+.sch .w{stroke:var(--wire);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sch .f{fill:var(--wire);stroke:none}
+.sch text{fill:var(--ink);font:500 13px var(--font)}
+.sch .val{font-weight:600;font-size:12.5px;fill:var(--ink-2)}
+.sch .q .st{font-size:12px;font-weight:600;fill:var(--muted)}
+.sch .q.on .w{stroke:var(--qc);stroke-width:2.6}.sch .q.on .f{fill:var(--qc)}.sch .q.on .st,.sch .q.on .nm{fill:var(--qc)}
+.sch .flow{fill:none;stroke:var(--qc);stroke-linecap:round;stroke-dasharray:1.5 9.5;stroke-width:4.4;animation:flow .75s linear infinite}
+.sch .flow.thin{stroke-width:3.4}
+.sch.paused .flow{animation-play-state:paused}
+@keyframes flow{to{stroke-dashoffset:-11}}
+@media (prefers-reduced-motion:reduce){.sch .flow{animation:none}}
+.sch .gbox{fill:var(--panel-2);stroke:var(--rule-2);stroke-width:1}.sch .gfill{fill:var(--ink-2)}
+.sch .glow{fill:var(--led);opacity:0}.sch .ledtri{fill:var(--panel)}
+.sch .ar{stroke:var(--muted);stroke-width:1.2;fill:none;stroke-linecap:round}
+.btn{appearance:none;font:inherit;font-size:13.5px;font-weight:500;line-height:1.2;color:var(--ink);background:var(--panel);border:1px solid var(--rule-2);border-radius:6px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--panel-2)}
+.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+.side{display:flex;flex-direction:column}
+.side>*{padding:10px 16px;border-top:1px solid var(--rule)}
+.side>:first-child{border-top:0}
+[data-st="q1"]{--st:var(--q1);--st-tint:var(--q1-tint);--st-ink:var(--q1-ink)}
+[data-st="q2"]{--st:var(--q2);--st-tint:var(--q2-tint);--st-ink:var(--q2-ink)}
+[data-st="fw"]{--st:var(--fw);--st-tint:var(--fw-tint);--st-ink:var(--fw-ink)}
+[data-st="rv"]{--st:var(--rv);--st-tint:var(--rv-tint);--st-ink:var(--rv-ink)}
+.status{display:flex;align-items:center;gap:10px;padding:11px 16px!important;font-weight:600;font-size:15px;line-height:1.3;color:var(--st-ink);background:var(--st-tint);border-radius:10px 10px 0 0;min-height:62px}
+.status i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--st)}
+.src-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.src-name{display:flex;flex-direction:column;margin-right:auto;line-height:1.2}
+.src-name b{font-size:17px;font-weight:600}.src-name span{font-size:12.5px;color:var(--muted)}
+.src-ctl{display:flex;align-items:center;gap:8px;margin-left:auto}
+.src-val{font-size:22px;font-weight:600;min-width:4.6em;text-align:right;letter-spacing:-.01em}
+.src-val small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+.src-val.sm{font-size:18px;min-width:4.4em}
+.step{width:32px;height:32px;padding:0;font-size:19px;display:inline-grid;place-items:center}
+.src+.src{margin-top:6px}
+.src[hidden]{display:none}
+.linkrow{display:flex;justify-content:flex-end;margin:0 0 6px}
+.slider{position:relative;padding:8px 0 20px}
+.ticks{position:absolute;left:0;right:0;bottom:0;height:16px;font-size:11.5px;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:12px;border-radius:6px;background:var(--rule-2);margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;background:transparent;border-radius:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:-5px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+input[type=range]::-moz-range-track{height:12px;background:transparent;border:0}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:2px 22px}
+.num{display:flex;align-items:baseline;gap:6px}
+.num .k{font-size:15px;font-weight:600;color:var(--ink-2)}.num .v{font-size:26px;font-weight:600;letter-spacing:-.01em}.num .u{font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips .btn{border-radius:999px;padding:5px 12px}
+.calc{display:grid;gap:7px;font-size:14px}
+.calc .g b{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:1px}
+.calc .f{color:var(--ink)}
+.note{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
+.lim{display:grid;gap:8px;font-size:14px}
+.lim .row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.lim .row b{font-weight:600}.lim .row span{color:var(--muted)}
+.lim .val{font-weight:600;color:var(--st-ink)}
+.meter{grid-column:1/-1;height:8px;border-radius:4px;background:var(--panel-2);border:1px solid var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--st);border-radius:3px}
+.foot{margin-top:12px;color:var(--muted);font-size:13px;display:grid;gap:4px;max-width:125ch}
+.foot p{margin:0}
+kbd{font:inherit;font-size:12px;border:1px solid var(--rule-2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel)}
+@media (max-width:1060px){.grid{grid-template-columns:minmax(0,1fr)}.stagecv{aspect-ratio:1.35/1}.stagecv.six{aspect-ratio:1/1}}
+@media (max-width:560px){.sch text{font-size:15px}.sch .val{font-size:14px}.sch .q .st{font-size:13.5px}.sch{padding:0 4px}.stagecv{aspect-ratio:.9/1;margin:0}.stagecv.six{aspect-ratio:.68/1}.params{white-space:normal}.tb{margin-left:0}}
+
+[data-st="am"]{--st:var(--am);--st-tint:var(--am-tint);--st-ink:var(--am-ink)}
+[data-st="eq"]{--st:var(--eq);--st-tint:var(--eq-tint);--st-ink:var(--eq-ink)}
+.status{align-items:flex-start;min-height:96px}.status i{margin-top:4px}.status b{display:block;font-size:15.5px}.status span span{display:block;font-weight:400;font-size:14px;color:var(--ink-2);margin-top:2px}
+.seg{display:inline-flex;flex-wrap:wrap}.seg .btn{border-radius:0;margin-left:-1px}.seg .btn:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg .btn:last-child{border-radius:0 6px 6px 0}
+.rowsel{display:grid;gap:8px}.rowsel>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.rowsel .lab{font-size:13.5px;color:var(--muted);min-width:5.2em}
+.stagecv{aspect-ratio:1.08/1}.profcv{aspect-ratio:2.5/1;margin:0 6px}
+.sch{min-width:330px;width:min(100%,540px)}
+.sch .dio .w{stroke:var(--st);stroke-width:2.4}.sch .dio .f{fill:var(--st)}.sch .dio text{fill:var(--st-ink)}
+.sch .ca .w{stroke:var(--wire)}.sch .ca[hidden]{display:none}
+.sch .flow.c{--qc:var(--amp)}
+.side>*{flex-shrink:0}
+.nw{display:none}
+@media (max-width:560px){.wd{display:none}.nw{display:inline}}
+.sch .flow{--qc:var(--amp)}
+.sch .cur{fill:var(--amp)}.sch .curt{fill:var(--amp)}.sch .vol{fill:var(--volt)}.sch .ar.v{stroke:var(--volt)}
+.keys .num .v{font-size:22px}.keys{gap:2px 18px}
+.pnote{margin:2px 14px 10px;font-size:13.5px;color:var(--ink-2);min-height:2.6em}
+.calc .f sub{font-size:.74em}
+@media (max-width:1060px){.profcv{aspect-ratio:1.9/1}.stagecv{aspect-ratio:1/1}}
+@media (max-width:560px){.stagecv{aspect-ratio:.6/1;margin:0}.profcv{aspect-ratio:1.25/1;margin:0}}
+</style>
+<style>
+.sch{min-width:330px;width:min(100%,620px)}
+.sch .cap{stroke:var(--wire);stroke-width:2.6;fill:none;stroke-linecap:round}
+.sch .cap.on{stroke:var(--amp);stroke-width:3.4}
+.sch text.cl{font-size:12.5px}
+.sch text.cl.on{fill:var(--amp);font-weight:600}
+.profcv{aspect-ratio:1.9/1}
+@media (max-width:1060px){.profcv{aspect-ratio:1.6/1}}
+@media (max-width:560px){.profcv{aspect-ratio:1.05/1;margin:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Comutația TEC-MOS</h1>
+      <p class="lede">Prelegerea 4: sursa e<sub>G</sub>(t) trece prin salt de la 0 la E și înapoi, iar tranzistorul comută între blocare și regiunea de triodă. Capacitățile C<sub>gs</sub> și C<sub>gd</sub> se încarcă prin R<sub>G</sub>, așa că ieșirea v<sub>DS</sub> răspunde cu întârziere, iar v<sub>GS</sub> rămâne pe un platou cât timp v<sub>DS</sub> variază. Opriți imaginea în orice moment și urmăriți punctul de funcționare în planul caracteristicilor de ieșire.</p>
+    </div>
+  </header>
+  <main class="grid">
+    <section class="pane" aria-label="Circuitul, formele de undă și planul caracteristicilor de ieșire">
+      <div class="bar">
+        <h2>Circuitul de test și formele de undă</h2>
+        <div class="anim">
+          <button class="btn" id="bPlay" type="button"></button>
+          <div class="seg" id="view" role="group" aria-label="Intervalul de timp afișat">
+            <button class="btn" type="button" data-v="per">O perioadă</button><button class="btn" type="button" data-v="on" aria-label="Comutația directă"><span class="wd">Comutația directă</span><span class="nw">Directă</span></button><button class="btn" type="button" data-v="off" aria-label="Comutația inversă"><span class="wd">Comutația inversă</span><span class="nw">Inversă</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="schwrap"><svg class="sch" id="sch" viewBox="-34 0 548 216" role="img" aria-label="Circuitul de test: sursa e_G(t), rezistorul R_G, tranzistorul M cu capacitățile C_gs, C_gd și C_ds, rezistorul R_D și sursa V_DD"></svg></div>
+      <div class="cv stagecv" id="stage"><canvas id="cv" role="img" aria-label="Formele de undă e_G, i_G, v_GS, i_D și v_DS, cu intervalele comutației"></canvas></div>
+      <div class="bar"><h2 id="h-prof">Punctul de funcționare în planul caracteristicilor de ieșire</h2></div>
+      <div class="cv profcv" id="pstage"><canvas id="pv" role="img" aria-label="Caracteristicile de ieșire, dreapta de sarcină, stările staționare și traiectoria punctului de funcționare în timpul comutației"></canvas></div>
+      <p class="pnote" id="pnote"></p>
+    </section>
+    <aside class="pane side" aria-label="Comenzi și rezultate">
+      <div class="status" id="status" data-st="eq"><i></i><span id="statusTxt"></span></div>
+      <div id="srcMain"></div>
+      <div class="keys" id="keys"></div>
+      <div><h3>Scenarii</h3><div class="chips" id="chips"></div></div>
+      <div><h3>Condiția de triodă</h3><div class="lim" id="lim"></div></div>
+      <div><h3>Drena, alimentarea și tranzistorul</h3><div id="srcAux"></div></div>
+      <div><h3>Mărimi</h3><div class="calc" id="calc"></div><p class="note" id="note"></p></div>
+    </aside>
+  </main>
+  <footer class="foot">
+    <p>Taste: <kbd>spațiu</kbd> oprește sau repornește redarea, <kbd>←</kbd> <kbd>→</kbd> mută momentul de timp. Un clic pe formele de undă alege momentul; schema și planul caracteristicilor arată starea din acel moment.</p>
+    <p>Intervalele 1–6 sunt cele din Figura 4.3: 1 blocare, 2 întârzierea (t<sub>d</sub>), 3 intrarea în regiunea activă, 4 platoul, 5 regiunea de triodă, 6 conducție. Aici t<sub>1</sub> este momentul în care v<sub>GS</sub> atinge V<sub>TH</sub>, t<sub>2</sub> momentul din care curentul de grilă trece mai mult prin C<sub>gd</sub> decât prin C<sub>gs</sub>, t<sub>3</sub> momentul în care TEC ajunge la limita dintre regiunea activă și cea de triodă (v<sub>DS</sub> = v<sub>GS</sub> − V<sub>TH</sub>), iar t<sub>4</sub> momentul în care v<sub>GS</sub> a parcurs 90 % din drumul rămas până la E. Comutația inversă, simetrică, este numerotată în continuare: 7 întârzierea la blocare, 8 platoul, 9 scăderea curentului, 10 descărcarea lui C<sub>gs</sub> sub V<sub>TH</sub>. Timpul t<sub>off</sub> se măsoară de la t<sub>B</sub> până când v<sub>DS</sub> a parcurs 90 % din excursie, iar t<sub>pHL</sub> și t<sub>pLH</sub> până la jumătatea excursiei.</p>
+    <p>Model: TEC-MOS ideal, cu i<sub>D</sub> = K·(v<sub>GS</sub> − V<sub>TH</sub>)<sup>2</sup> în regiunea activă și i<sub>D</sub> = K·[2·(v<sub>GS</sub> − V<sub>TH</sub>)·v<sub>DS</sub> − v<sub>DS</sub><sup>2</sup>] în triodă, K = 50 mA/V<sup>2</sup>, la care se adaugă capacitățile C<sub>gs</sub>, C<sub>gd</sub> și C<sub>ds</sub>, constante. Curentul i<sub>D</sub> este cel prin canal; prin R<sub>D</sub> trece (V<sub>DD</sub> − v<sub>DS</sub>)/R<sub>D</sub>, iar diferența este curentul capacităților C<sub>ds</sub> și C<sub>gd</sub>. Sarcina fiind rezistivă, i<sub>D</sub> crește pe măsură ce v<sub>DS</sub> scade, deci mai ales pe platou; cu C<sub>ds</sub> mare, canalul descarcă întâi C<sub>ds</sub>, iar i<sub>D</sub> crește înaintea scăderii lui v<sub>DS</sub> și depășește trecător I<sub>DTR</sub>. Semiperioada sursei este aleasă automat, destul de lungă pentru ca ambele comutații să se încheie.</p>
+    <p><a href="../" style="color:inherit">Circuite electronice fundamentale: toate materialele interactive</a></p>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+/* ---------- modelul ----------
+   Circuitul de test din Figura 4.1: e_G(t) – R_G – grilă; V_DD – R_D – drenă; TEC-MOS ideal, cu capacitățile C_gs, C_gd și C_ds figurate în exterior.
+     (C_gs + C_gd)·dv_GS/dt − C_gd·dv_DS/dt = (e_G − v_GS)/R_G
+     −C_gd·dv_GS/dt + (C_ds + C_gd)·dv_DS/dt = (V_DD − v_DS)/R_D − i_D(v_GS, v_DS)
+   i_D este curentul prin canal: K·(v_GS − V_TH)² în regiunea activă, K·[2·(v_GS − V_TH)·v_DS − v_DS²] în triodă.
+   Integrare implicită de ordinul doi (BDF2 cu pas variabil), cu metoda Newton; fiecare comutație pornește din starea staționară exactă. */
+function ids(vg, vd, K, VTH) {            // întoarce [i_D, ∂i_D/∂v_GS, ∂i_D/∂v_DS]; pentru v_DS < 0, sursa și drena își schimbă rolurile
+  if (vd >= 0) { const ov = vg - VTH; if (ov <= 0) return [0, 0, 0]; if (vd >= ov) return [K * ov * ov, 2 * K * ov, 0]; return [K * (2 * ov * vd - vd * vd), 2 * K * vd, 2 * K * (ov - vd)]; }
+  const ov = vg - vd - VTH, vs = -vd; if (ov <= 0) return [0, 0, 0];
+  if (vs >= ov) return [-K * ov * ov, -2 * K * ov, 2 * K * ov];
+  return [-K * (2 * ov * vs - vs * vs), -2 * K * vs, 2 * K * ov];
+}
+function steady(P) {                       // stările staționare: blocare (e_G = 0) și conducție (e_G = E)
+  const { E, RD, VDD, K, VTH } = P, ov = E - VTH; if (ov <= 0) return { on: false, tri: false, VDS: VDD, ID: 0 };
+  const a = 1 + 2 * K * RD * ov, disc = a * a - 4 * K * RD * VDD, vtr = disc >= 0 ? (a - Math.sqrt(disc)) / (2 * K * RD) : NaN;
+  if (disc >= 0 && vtr < ov) return { on: true, tri: true, VDS: vtr, ID: (VDD - vtr) / RD };
+  const i = K * ov * ov; return { on: true, tri: false, VDS: VDD - RD * i, ID: i };
+}
+// o tranziție: e_G trece la valoarea e la t = 0, din starea (vg0, vd0); se oprește când starea s-a așezat la (vgE, vdE)
+function transition(P, e, vg0, vd0, vgE, vdE) {
+  const { RG, RD, VDD, K, VTH, Cgs, Cgd, Cds } = P, C11 = Cgs + Cgd, C22 = Cds + Cgd, tauG = RG * C11, dV = 0.012, span = Math.max(P.E, VDD);
+  const t = [0], vg = [vg0], vd = [vd0], dg = [0], dd = [0]; let h = 1e-4 * tauG, hp = 0, x = [vg0, vd0], xp = null, tt = 0, settled = 0;
+  for (let n = 0; n < 60000; n++) {
+    const w = xp ? h / hp : 0, a0 = xp ? (1 + 2 * w) / (1 + w) : 1, a1 = xp ? -(1 + w) : -1, a2 = xp ? w * w / (1 + w) : 0, hG = a1 * x[0] + (xp ? a2 * xp[0] : 0), hD = a1 * x[1] + (xp ? a2 * xp[1] : 0);
+    let y = [x[0], x[1]], ok = false;
+    for (let it = 0; it < 60; it++) {
+      const q = ids(y[0], y[1], K, VTH), sG = (a0 * y[0] + hG) / h, sD = (a0 * y[1] + hD) / h;
+      const r1 = C11 * sG - Cgd * sD - (e - y[0]) / RG, r2 = -Cgd * sG + C22 * sD - (VDD - y[1]) / RD + q[0];
+      const j11 = C11 * a0 / h + 1 / RG, j12 = -Cgd * a0 / h, j21 = -Cgd * a0 / h + q[1], j22 = C22 * a0 / h + 1 / RD + q[2], det = j11 * j22 - j12 * j21;
+      let d0 = -(r1 * j22 - r2 * j12) / det, d1 = -(j11 * r2 - j21 * r1) / det; const m = Math.max(Math.abs(d0), Math.abs(d1)); if (m > 0.5) { d0 *= 0.5 / m; d1 *= 0.5 / m; }
+      y[0] += d0; y[1] += d1; if (m < 1e-11 * span) { ok = true; break; }
+    }
+    const ch = Math.max(Math.abs(y[0] - x[0]), Math.abs(y[1] - x[1]));
+    if (!ok || ch > 2.2 * dV) { h *= 0.5; if (h < 1e-9 * tauG) { h = 1e-9 * tauG; } else continue; }       // pas prea mare: se reia cu jumătate
+    tt += h; t.push(tt); vg.push(y[0]); vd.push(y[1]); dg.push((a0 * y[0] + hG) / h); dd.push((a0 * y[1] + hD) / h);
+    xp = x; x = y; hp = h; h *= ch > dV ? Math.max(0.6, dV / ch) : Math.min(1.25, ch > 0 ? Math.max(1.02, 0.85 * dV / ch) : 1.25);
+    if (Math.abs(x[0] - vgE) < 4e-3 * span && Math.abs(x[1] - vdE) < 4e-3 * span) { if (++settled > 4) break; } else settled = 0;
+    if (tt > 400 * (tauG + RD * C22 + RG * Cgd * (1 + 2 * K * Math.abs(P.E - VTH) * RD))) break;
+  }
+  dg[0] = dg[1]; dd[0] = dd[1];
+  return { t, vg, vd, dg, dd };
+}
+function simulate(P) {
+  const { E, RG, RD, VDD, K, VTH, Cgs, Cgd } = P, st = steady(P), A = transition(P, E, 0, VDD, E, st.VDS), B = transition(P, 0, E, st.VDS, 0, VDD);
+  const endA = A.t[A.t.length - 1], endB = B.t[B.t.length - 1], rnd = v => { const p = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.ceil(v / p) * p; }, half = rnd(1.25 * Math.max(endA, endB)), T = 2 * half, tA = 0.1 * T, tB = tA + half, tEnd = tA + T;
+  const ts = [0, tA], src = [[0, 0, VDD, 0, 0], [0, 0, VDD, 0, 0]], eps = 1e-9 * half;              // [e, v_GS, v_DS, dv_GS/dt, dv_DS/dt]
+  A.t.forEach((q, k) => { ts.push(tA + (k === 0 ? eps : q)); src.push([E, A.vg[k], A.vd[k], A.dg[k], A.dd[k]]); });
+  ts.push(tB); src.push([E, E, st.VDS, 0, 0]);
+  B.t.forEach((q, k) => { ts.push(tB + (k === 0 ? eps : q)); src.push([0, B.vg[k], B.vd[k], B.dg[k], B.dd[k]]); });
+  ts.push(tEnd); src.push([0, 0, VDD, 0, 0]);
+  const n = ts.length, mk = () => new Float64Array(n), t = Float64Array.from(ts), eG = mk(), vGS = mk(), vDS = mk(), iG = mk(), iD = mk(), iR = mk(), iCgs = mk(), iCgd = mk();
+  for (let k = 0; k < n; k++) { const s = src[k]; eG[k] = s[0]; vGS[k] = s[1]; vDS[k] = s[2]; iG[k] = (s[0] - s[1]) / RG; iD[k] = ids(s[1], s[2], K, VTH)[0]; iR[k] = (VDD - s[2]) / RD; iCgs[k] = Cgs * s[3]; iCgd[k] = Cgd * (s[3] - s[4]); }
+  const idx = q => { let a = 0, b = n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (t[m] <= q) a = m; else b = m; } return a; };
+  const out = { t, eG, vGS, vDS, iG, iD, iR, iCgs, iCgd, n, T, tA, tB, tEnd, idx, st, VDSon: st.VDS, IDon: st.ID, tri: st.tri };
+  // momentul în care o mărime g(k) trece prin zero (cu interpolare liniară), între două momente
+  const cross = (from, to, g) => { let k = idx(from) + 1; while (k < n && t[k] <= from) k++; let gp = g(k - 1); for (; k < n && t[k] <= to + 1e-18; k++) { const gk = g(k); if (gk >= 0) { return gp < 0 ? t[k - 1] + (t[k] - t[k - 1]) * (-gp) / (gk - gp) : t[k]; } gp = gk; } return null; };
+  const d = (a, b) => (a === null || b === null ? null : a - b), at = q => { const a = idx(q), b = Math.min(n - 1, a + 1), f = t[b] > t[a] ? (q - t[a]) / (t[b] - t[a]) : 0; return k => k[a] + (k[b] - k[a]) * f; };
+  // comutația directă: t_1 (v_GS = V_TH), t_2 (curentul de grilă trece mai mult prin C_gd decât prin C_gs), t_3 (limita activă/triodă), t_4 (v_GS a parcurs 90 % din drumul rămas până la E)
+  out.t1 = cross(tA, tB, k => vGS[k] - VTH);
+  out.t3 = st.tri && out.t1 !== null ? cross(out.t1, tB, k => (vGS[k] - VTH) - vDS[k]) : null;
+  out.t2 = out.t1 === null ? null : cross(out.t1, out.t3 === null ? tB : out.t3, k => Math.abs(iCgd[k]) - Math.abs(iCgs[k]));
+  if (out.t2 !== null && out.t3 !== null && out.t2 > out.t3) out.t2 = null;
+  out.tq = st.on && !st.tri ? cross(tA, tB, k => vGS[k] - (VTH + 0.9 * (E - VTH))) : null;      // fără triodă: momentul în care v_GS a parcurs 90 % din drumul de la V_TH la E
+  const vg3 = out.t3 === null ? null : at(out.t3)(vGS); out.t4 = out.t3 === null ? null : cross(out.t3, tB, k => vGS[k] - (vg3 + 0.9 * (E - vg3)));
+  // comutația inversă: t_5 (iese din triodă), t_6 (C_gs preia din nou curentul de grilă), t_7 (v_GS = V_TH), t_8 (v_GS a coborât la 10 % din V_TH)
+  out.t5 = st.tri ? cross(tB, tEnd, k => vDS[k] - (vGS[k] - VTH)) : (st.on ? tB : null);
+  out.t7 = st.on ? cross(tB, tEnd, k => VTH - vGS[k]) : null;
+  out.t6 = out.t5 === null || out.t7 === null ? null : (() => { let last = null, k0 = idx(out.t5) + 1; for (let k = k0; k < n && t[k] <= out.t7; k++) if (Math.abs(iCgd[k]) >= Math.abs(iCgs[k])) last = k; if (last === null) return null; const g = k => Math.abs(iCgs[k]) - Math.abs(iCgd[k]); return last + 1 < n && t[last + 1] <= out.t7 && g(last + 1) > 0 ? t[last] + (t[last + 1] - t[last]) * (-g(last)) / (g(last + 1) - g(last)) : t[last]; })();
+  out.t8 = out.t7 === null ? null : cross(out.t7, tEnd, k => 0.1 * VTH - vGS[k]);
+  const vh = (VDD + st.VDS) / 2; out.vh = vh;
+  out.td = d(out.t1, tA); out.tf = d(out.t3, out.t1); out.ton = d(out.t3, tA); out.tpHL = st.on ? d(cross(tA, tB, k => vh - vDS[k]), tA) : null; out.tpLH = st.on ? d(cross(tB, tEnd, k => vDS[k] - vh), tB) : null;
+  out.toff = st.on ? d(cross(tB, tEnd, k => vDS[k] - (st.VDS + 0.9 * (VDD - st.VDS))), tB) : null;
+  // platoul: valoarea de la mijlocul intervalului 4 și capetele lui
+  if (out.t2 !== null && out.t3 !== null) { out.VP = at((out.t2 + out.t3) / 2)(vGS); out.VP2 = at(out.t2)(vGS); out.VP3 = vg3; out.tpl = out.t3 - out.t2; } else { out.VP = out.VP2 = out.VP3 = null; out.tpl = null; }
+  let ip = 0, vx = VDD, vn = 0; for (let k = 0; k < n; k++) { if (iD[k] > ip) ip = iD[k]; if (vDS[k] > vx) vx = vDS[k]; if (vDS[k] < vn) vn = vDS[k]; } out.IDpk = ip; out.vdMax = vx; out.vdMin = vn;
+  return out;
+}
+
+
+/* ---------- starea aplicației ---------- */
+const RGV = [100, 220, 470, 1000, 2200, 4700, 10000, 22000, 47000, 100000], RDV = [100, 220, 470, 1000, 2200, 4700, 10000], CGS = [10e-12, 22e-12, 47e-12, 100e-12, 220e-12, 470e-12, 1e-9], CGD = [0, 2.2e-12, 4.7e-12, 10e-12, 22e-12, 47e-12, 100e-12], CDS = [0, 10e-12, 22e-12, 47e-12, 100e-12, 220e-12, 470e-12, 1e-9], KN = 0.05;
+const DEF = { e: 5, rg: 6, cgd: 4, cds: 3, rd: 3, vdd: 10, cgs: 2, vth: 2 };
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S = Object.assign({ view: 'on', play: !reduce }, DEF);
+const SWEEP = 12;
+let M = null, key = '', win = [0, 1], tc = 0, lastTs = null, COL = null;
+function params() { return { E: S.e, RG: RGV[S.rg], RD: RDV[S.rd], VDD: S.vdd, K: KN, VTH: S.vth, Cgs: CGS[S.cgs], Cgd: CGD[S.cgd], Cds: CDS[S.cds] }; }
+
+/* ---------- utilitare ---------- */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function fmt(v, d = 2) { if (!isFinite(v)) return '–'; return (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d).replace('-', '−'); }
+const sig3 = v => { const a = Math.abs(v); return fmt(v, a >= 100 ? 0 : a >= 10 ? 1 : 2); };
+const p3 = v => String(+v.toPrecision(3));
+const Hm = s => s.replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
+function fmtT(t) { const a = Math.abs(t); return a >= 0.9995 ? [sig3(t), 's'] : a >= 0.9995e-3 ? [sig3(t * 1e3), 'ms'] : a >= 0.9995e-6 ? [sig3(t * 1e6), 'µs'] : [sig3(t * 1e9), 'ns']; }
+function fmtI(i) { const a = Math.abs(i); return a >= 0.9995 ? [sig3(i), 'A'] : a >= 0.9995e-3 ? [sig3(i * 1e3), 'mA'] : a >= 0.9995e-6 ? [sig3(i * 1e6), 'µA'] : [sig3(i * 1e9), 'nA']; }
+function fmtQ(q) { const a = Math.abs(q); return a >= 0.9995e-6 ? [sig3(q * 1e6), 'µC'] : a >= 0.9995e-9 ? [sig3(q * 1e9), 'nC'] : [sig3(q * 1e12), 'pC']; }
+function fmtF(f) { return f >= 999500 ? [p3(f / 1e6), 'MHz'] : f >= 999.5 ? [p3(f / 1e3), 'kHz'] : [p3(f), 'Hz']; }
+function fmtR(r) { return r >= 999.5 ? [p3(r / 1e3), 'kΩ'] : [p3(r), 'Ω']; }
+function fmtC(c) { return c >= 0.9995e-9 ? [p3(c * 1e9), 'nF'] : [p3(c * 1e12), 'pF']; }
+const two = a => a[0] + ' ' + a[1];
+const volt = v => fmt(v, 2) + ' V';
+
+/* ---------- comenzi ---------- */
+const UI = {};
+function srcHTML(id, small) {
+  return `<div class="src" id="${id}"><div class="src-head"><label class="src-name" for="s_${id}"><b></b><span></span></label>` +
+    `<span class="src-ctl"><button class="btn step" type="button" data-d="-1" aria-label="Scade">−</button><output class="src-val${small ? ' sm' : ''}"></output>` +
+    `<button class="btn step" type="button" data-d="1" aria-label="Crește">+</button></span></div>` +
+    `<div class="slider"><input type="range" id="s_${id}"><div class="ticks"></div></div></div>`;
+}
+const posCalc = (v, min, max) => `calc(11px + (100% - 22px) * ${((v - min) / (max - min)).toFixed(4)})`;
+function bind(k, min, max, stepv, ticks, name, hint) {
+  const el = $('#' + k), u = UI[k] = { el, inp: el.querySelector('input'), out: el.querySelector('output'), min, max };
+  Object.assign(u.inp, { min, max, step: stepv });
+  el.querySelector('.src-name b').innerHTML = Hm(name); el.querySelector('.src-name span').innerHTML = Hm(hint.replace(/([A-Za-z])_([A-Za-z0-9]+)/g, '$1_{$2}'));
+  el.querySelector('.ticks').innerHTML = ticks.map(([v, l], i) => i === ticks.length - 1 ? `<span style="right:0;transform:none">${l}</span>` : `<span style="left:${posCalc(v, min, max)}">${l}</span>`).join('');
+  u.inp.addEventListener('input', () => { S[k] = +u.inp.value; update(); });
+  el.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => { S[k] = clamp(+(S[k] + stepv * b.dataset.d).toFixed(4), min, max); update(); }));
+}
+
+const SCEN = [
+  ['Valorile de pornire', {}],
+  ['C_{gd} mare: platou lung', { cgd: 6 }],
+  ['Fără C_{gd}: fără platou', { cgd: 0 }],
+  ['R_{G} mic: comutație rapidă', { rg: 2 }],
+  ['C_{ds} mare: i_{D} depășește I_{DTR}', { cds: 7 }],
+  ['Comandă mare: E = 12 V', { e: 12 }],
+  ['TEC rămâne în regiunea activă', { e: 3.5, vth: 3, rd: 0 }],
+];
+function seg(sel, attr, k, after) { $(sel).querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { S[k] = b.getAttribute(attr); if (after) after(); update(); })); }
+function buildControls() {
+  $('#srcMain').innerHTML = srcHTML('e') + srcHTML('rg') + srcHTML('cgd') + srcHTML('cds');
+  $('#srcAux').innerHTML = srcHTML('rd', true) + srcHTML('vdd', true) + srcHTML('cgs', true) + srcHTML('vth', true);
+  bind('e', 3.5, 15, 0.5, [[3.5, '3.5'], [5, '5'], [10, '10'], [15, '15 V']], 'E', 'nivelul de comandă al sursei e_G(t)');
+  bind('rg', 0, RGV.length - 1, 1, [[0, '100 Ω'], [3, '1 k'], [6, '10 k'], [9, '100 kΩ']], 'R_{G}', 'rezistorul din grilă');
+  bind('cgd', 0, CGD.length - 1, 1, [[0, 'fără'], [3, '10 pF'], [6, '100 pF']], 'C_{gd}', 'capacitatea grilă–drenă');
+  bind('cds', 0, CDS.length - 1, 1, [[0, 'fără'], [4, '100 pF'], [7, '1 nF']], 'C_{ds}', 'capacitatea drenă–sursă');
+  bind('rd', 0, RDV.length - 1, 1, [[0, '100 Ω'], [3, '1 k'], [6, '10 kΩ']], 'R_{D}', 'rezistorul din drenă');
+  bind('vdd', 5, 30, 1, [[5, '5'], [10, '10'], [20, '20'], [30, '30 V']], 'V_{DD}', 'tensiunea de alimentare');
+  bind('cgs', 0, CGS.length - 1, 1, [[0, '10 pF'], [3, '100 pF'], [6, '1 nF']], 'C_{gs}', 'capacitatea grilă–sursă');
+  bind('vth', 1, 3, 0.5, [[1, '1'], [2, '2'], [3, '3 V']], 'V_{TH}', 'tensiunea de prag');
+  $('#chips').innerHTML = SCEN.map((s, i) => `<button class="btn" type="button" data-i="${i}">${Hm(s[0])}</button>`).join('');
+  $('#chips').querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { Object.assign(S, DEF, SCEN[+b.dataset.i][1]); S.view = 'on'; tc = null; update(); }));
+  seg('#view', 'data-v', 'view', () => { tc = null; });
+  $('#bPlay').addEventListener('click', () => { S.play = !S.play; lastTs = null; syncPlay(); });
+  document.addEventListener('keydown', e => {
+    const tg = e.target && e.target.tagName; if (tg === 'INPUT') return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { S.play = false; syncPlay(); tc = clamp(tc + (e.key === 'ArrowRight' ? 1 : -1) * (win[1] - win[0]) / 200, win[0], win[1]); frame(); e.preventDefault(); }
+    else if ((e.key === ' ' || e.code === 'Space') && tg !== 'BUTTON') { S.play = !S.play; lastTs = null; syncPlay(); e.preventDefault(); }
+  });
+  const cv = $('#cv'); let drag = false;
+  const pick = ev => { const r = cv.getBoundingClientRect(), g = cv._g; if (!g) return; tc = clamp(win[0] + (ev.clientX - r.left - g.L) / (g.W - g.L - g.R) * (win[1] - win[0]), win[0], win[1]); S.play = false; syncPlay(); frame(); };
+  cv.addEventListener('pointerdown', ev => { drag = true; try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* fără captură */ } pick(ev); });
+  cv.addEventListener('pointermove', ev => { if (drag) pick(ev); });
+  ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { drag = false; }));
+}
+function syncPlay() { $('#bPlay').textContent = S.play ? 'Pauză' : 'Redare'; $('#sch').classList.toggle('paused', !S.play); }
+
+/* ---------- desenarea pe canvas ---------- */
+function colors() {
+  const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+  COL = { ink: g('--ink'), ink2: g('--ink-2'), muted: g('--muted'), axis: g('--axis'), grid: g('--grid'), bg: g('--plot-bg'), volt: g('--volt'), amp: g('--amp'), rule: g('--rule-2'),
+          eq: g('--eq'), fw: g('--fw'), rv: g('--rv'), am: g('--am'), q1: g('--q1'), eqT: g('--eq-tint'), fwT: g('--fw-tint'), rvT: g('--rv-tint'), amT: g('--am-tint'), q1T: g('--q1-tint'), fwI: g('--fw-ink'), rvI: g('--rv-ink'), amI: g('--am-ink'), q1I: g('--q1-ink'), eqI: g('--eq-ink') };
+}
+function prep(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2.5), W = Math.max(200, r.width), H = Math.max(120, r.height);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); c.lineJoin = 'round'; c.lineCap = 'round';
+  return { c, W, H };
+}
+const FONT = '"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+function txt(c, parts, x, y, o) {     // text cu indici: [['i',''],['D','s'],['(t)','']]; întoarce lățimea
+  o = o || {}; const size = o.size || 12.5, wgt = o.weight || 500; let w = 0; const ws = [];
+  parts.forEach(p => { c.font = `${wgt} ${p[1] ? size * 0.74 : size}px ${FONT}`; const m = c.measureText(p[0]).width; ws.push(m); w += m; });
+  let xx = o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x; c.fillStyle = o.color || COL.ink; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  parts.forEach((p, k) => { c.font = `${wgt} ${p[1] ? size * 0.74 : size}px ${FONT}`; c.fillText(p[0], xx, y + (p[1] === 's' ? size * 0.26 : p[1] === 'u' ? -size * 0.42 : 0)); xx += ws[k]; });
+  return w;
+}
+const P = s => { const out = []; s.split(/(_\{[^}]*\}|\^\{[^}]*\})/).forEach(q => { if (!q) return; if (q[0] === '_' && q[1] === '{') out.push([q.slice(2, -1), 's']); else if (q[0] === '^' && q[1] === '{') out.push([q.slice(2, -1), 'u']); else out.push([q, '']); }); return out; };
+function niceStep(span, n) { const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+
+
+
+/* ---------- schema (Figura 4.1) ---------- */
+const sub = (a, b) => `${a}<tspan font-size="10" dy="3">${b}</tspan><tspan dy="-3"></tspan>`;
+const E = {};
+function drawSchematic() {
+  let s = '';
+  // sursa de comandă și circuitul grilei
+  s += `<circle class="w" cx="40" cy="150" r="20"/><path class="w" d="M 28,156 L 34,156 L 34,144 L 46,144 L 46,156 L 52,156"/>`;
+  s += `<path class="w" d="M 40,130 L 40,104 L 84,104 M 164,104 L 262,104 M 40,170 L 40,186 M 24,186 L 56,186 M 30,192 L 50,192 M 36,198 L 44,198"/>`;
+  s += `<path class="w" d="M 84,104 l 6,0 l 5,-9 l 10,18 l 10,-18 l 10,18 l 10,-18 l 10,18 l 10,-18 l 5,9 l 4,0"/>`;                          // R_G
+  s += `<text x="124" y="130" text-anchor="middle">${sub('R', 'G')}</text><text class="val" id="rgv" x="124" y="146" text-anchor="middle"></text>`;
+  s += `<text x="12" y="146" text-anchor="end">${sub('e', 'G')}(t)</text><text class="val" id="ebv" x="12" y="164" text-anchor="end"></text>`;
+  // capacitățile, figurate în exteriorul tranzistorului
+  s += `<path class="w" d="M 226,104 L 226,84 M 226,76 L 226,56 L 292,56 M 226,104 L 226,124 M 226,132 L 226,152 L 292,152 M 292,56 L 384,56 L 384,100 M 384,108 L 384,152 L 292,152"/>`;
+  s += `<path class="cap" id="cgdP" d="M 215,84 L 237,84 M 215,76 L 237,76"/><path class="cap" id="cgsP" d="M 215,124 L 237,124 M 215,132 L 237,132"/><path class="cap" d="M 373,100 L 395,100 M 373,108 L 395,108"/>`;
+  s += `<text class="cl" id="cgdL" x="241" y="74">${sub('C', 'gd')}</text><text class="cl" id="cgsL" x="241" y="146">${sub('C', 'gs')}</text><text class="cl" x="400" y="108">${sub('C', 'ds')}</text>`;
+  // tranzistorul, drena și alimentarea
+  s += `<g class="dio" id="q" data-st="eq"><path class="w" d="M 262,86 L 262,122 M 269,82 L 269,126 M 269,89 L 292,89 L 292,56 M 269,119 L 292,119 L 292,152 M 279,104 L 292,104 L 292,119"/><path class="f" d="M 270,104 l 10,-4.5 l 0,9 Z"/><text x="302" y="110" style="font-weight:600">M</text><text id="qst" x="302" y="126" style="font-size:12px"></text></g>`;
+  s += `<path class="w" d="M 292,8 l 0,4 l -9,4 l 18,8 l -18,8 l 18,8 l -18,8 l 9,4 l 0,4 M 276,8 L 308,8 M 292,152 L 292,186 M 276,186 L 308,186 M 282,192 L 302,192 M 288,198 L 296,198"/>`;
+  s += `<circle class="dotn" cx="226" cy="104" r="3"/><circle class="dotn" cx="292" cy="56" r="3"/><circle class="dotn" cx="292" cy="152" r="3"/>`;
+  s += `<text x="316" y="12">${sub('V', 'DD')}</text><text class="val" id="vddv" x="348" y="12"></text>`;
+  s += `<text x="276" y="30" text-anchor="end">${sub('R', 'D')}</text><text class="val" id="rdv" x="276" y="46" text-anchor="end"></text>`;
+  // curenți și tensiuni
+  s += `<path class="flow" id="flg1" style="display:none" d="M 40,130 L 40,104 L 226,104 L 226,152 L 292,152"/><path class="flow" id="flg2" style="display:none" d="M 292,152 L 226,152 L 226,104 L 40,104 L 40,130"/>`;
+  s += `<path class="flow" id="flm1" style="display:none" d="M 40,130 L 40,104 L 226,104 L 226,56 L 292,56 L 292,152"/><path class="flow" id="flm2" style="display:none" d="M 292,8 L 292,56 L 226,56 L 226,104 L 40,104 L 40,130"/>`;
+  s += `<path class="flow c" id="fld" style="display:none" d="M 292,8 L 292,152"/>`;
+  s += `<path class="cur" id="iga" d=""/><text class="curt" x="186" y="78" text-anchor="middle">${sub('i', 'G')}</text><text class="val curt" id="igv" x="186" y="94" text-anchor="middle"></text>`;
+  s += `<path class="cur" id="ida" d=""/><text class="curt" x="306" y="74">${sub('i', 'D')}</text><text class="val curt" id="idv" x="306" y="90"></text>`;
+  s += `<path class="ar v" d="M 440,62 Q 456,104 440,146"/><path class="vol" d="M 440,146 L 446.9,139.2 L 440.4,136.3 Z"/><text class="vol" x="458" y="100">${sub('v', 'DS')}</text><text class="val vol" id="vdsv" x="458" y="118"></text>`;
+  s += `<path class="ar v" d="M 210,110 Q 196,130 210,150"/><path class="vol" d="M 210,150 L 203.1,143.2 L 209.6,140.3 Z"/><text class="vol" x="194" y="134" text-anchor="end">${sub('v', 'GS')}</text><text class="val vol" id="vgsv" x="194" y="150" text-anchor="end"></text>`;
+  $('#sch').innerHTML = s;
+  ['q', 'qst', 'rgv', 'ebv', 'vddv', 'rdv', 'iga', 'ida', 'igv', 'idv', 'vdsv', 'vgsv', 'flg1', 'flg2', 'flm1', 'flm2', 'fld', 'cgdP', 'cgsP', 'cgdL', 'cgsL'].forEach(k => { E[k] = $('#' + k); });
+}
+
+/* ---------- intervalele: 1–6 din Figura 4.3, 7–10 pentru comutația inversă ---------- */
+const INT = {
+  1: ['eq', 'Blocare (stare staționară)', 'v_{GS} = 0 < V_{TH}, i_{D} = 0 și v_{DS} = V_{DD}.'],
+  2: ['q1', 'Comutația directă: întârzierea, t_{d}', 'Sursa a trecut la E, dar TEC rămâne blocat cât timp v_{GS} < V_{TH}: curentul de grilă încarcă prin R_{G} capacitatea C_{gs} (și C_{gd}, a cărei armătură dinspre drenă rămâne la V_{DD}). i_{D} = 0, iar v_{DS} = V_{DD}.'],
+  3: ['am', 'Intrarea în regiunea activă', 'v_{GS} a depășit V_{TH}: canalul s-a format, i_{D} începe să crească, iar v_{DS} începe să scadă. C_{ds}, încărcată la V_{DD}, nu lasă v_{DS} să varieze prin salt. Curentul de grilă încarcă încă, în cea mai mare parte, C_{gs}.'],
+  4: ['rv', 'Platoul: curentul de grilă trece prin C_{gd}', 'v_{DS} scade accentuat, deci scade și v_{DG}: C_{gd} se descarcă și apoi se încarcă cu polaritate opusă, prin e_{G}, R_{G} și canal. Ea preia aproape tot curentul de grilă, așa că v_{GS} rămâne aproape constantă, la V_{P}. TEC este în regiunea activă.'],
+  5: ['q1', 'Regiunea de triodă', 'TEC a trecut de limita v_{DS} = v_{GS} − V_{TH}. v_{DS} mai scade puțin, spre V_{DSTR}, iar curentul de grilă încarcă din nou C_{gs}: v_{GS} urcă de la V_{P} spre E.'],
+  6: ['fw', 'Conducție (stare staționară)', 'v_{GS} = E, i_{D} = I_{DTR} și v_{DS} = V_{DSTR}, mică: TEC este în regiunea de triodă.'],
+  7: ['q1', 'Comutația inversă: întârzierea la blocare', 'Sursa a revenit la 0, iar C_{gs} se descarcă prin R_{G}. Cât timp v_{GS} este peste valoarea de platou, TEC rămâne în triodă: i_{D} și v_{DS} aproape nu se schimbă.'],
+  8: ['rv', 'Platoul la blocare', 'TEC a ieșit din triodă și v_{DS} urcă accentuat. C_{gd} se reîncarcă prin R_{G} și preia curentul de grilă, așa că v_{GS} rămâne aproape constantă.'],
+  9: ['am', 'Scăderea curentului', 'v_{GS} coboară spre V_{TH}, iar i_{D} scade spre 0. Curentul de grilă descarcă din nou, în principal, C_{gs}.'],
+  10: ['q1', 'Blocare: descărcarea lui C_{gs}', 'v_{GS} a coborât sub V_{TH} și canalul a dispărut: i_{D} = 0. C_{gs} se descarcă până la 0, iar v_{DS} își încheie urcarea spre V_{DD}, cu constanta de timp R_{D}·(C_{ds} + C_{gd}).'],
+};
+function bounds() {
+  const tA = M.tA, tB = M.tB, tE = M.tEnd, nn = (v, alt) => (v === null ? alt : v), o = [];
+  const t1 = nn(M.t1, tB);
+  if (M.tri) { const t3 = nn(M.t3, tB), t2 = M.t2 === null ? t3 : Math.min(M.t2, t3), t4 = nn(M.t4, tB); o.push([2, tA, t1], [3, t1, t2]); if (t3 > t2) o.push([4, t2, t3]); o.push([5, t3, t4], [6, t4, tB]); }
+  else { const tq = nn(M.tq, tB); o.push([2, tA, t1], [3, t1, tq], [6, tq, tB]); }
+  const t7 = nn(M.t7, tE), t5 = Math.min(nn(M.t5, tB), t7), t6 = M.t6 === null ? t5 : clamp(M.t6, t5, t7), t8 = nn(M.t8, tE);
+  if (t5 > tB) o.push([7, tB, t5]); if (t6 > t5) o.push([8, t5, t6]); if (t7 > t6) o.push([9, t6, t7]); o.push([10, t7, t8], [1, t8, tE]);
+  return o;
+}
+function intervalAt(t) {
+  if (t < M.tA) return 1;
+  for (const b of bounds()) if (t >= b[1] && t < b[2]) return b[0];
+  return 1;
+}
+
+function drawWaves() {
+  const cv = $('#cv'), { c, W, H } = prep(cv), small = W < 520, L = small ? 58 : 76, R = 12, T = 8, B = 80, w0 = win[0], w1 = win[1], PP = params();
+  cv._g = { L, R, W };
+  const X = t => L + (t - w0) / (w1 - w0) * (W - L - R), ph = H - T - B, gap = small ? 8 : 10, fr = [0.11, 0.2, 0.22, 0.22, 0.25], hs = fr.map(f => f * (ph - 4 * gap)), tops = []; let yy = T; hs.forEach(h => { tops.push(yy); yy += h + gap; });
+  const i0 = Math.max(0, M.idx(w0) - 1), i1 = Math.min(M.n - 1, M.idx(w1) + 1);
+  // benzile intervalelor
+  const TINT = { eq: null, q1: COL.q1T, fw: COL.fwT, rv: COL.rvT, am: COL.amT }, segs = [];
+  bounds().forEach(b => { const a = Math.max(b[1], w0), z = Math.min(b[2], w1); if (z > a) segs.push([b[0], a, z]); }); if (w0 < M.tA) segs.unshift([1, w0, Math.min(M.tA, w1)]);
+  segs.forEach(sg => { const tn = TINT[INT[sg[0]][0]]; if (!tn) return; c.fillStyle = tn; c.fillRect(X(sg[1]), T, Math.max(1, X(sg[2]) - X(sg[1])), ph); });
+  // domeniile
+  const mm = (...As) => { let lo = Infinity, hi = -Infinity; As.forEach(A => { for (let k = i0; k <= i1; k++) { if (A[k] < lo) lo = A[k]; if (A[k] > hi) hi = A[k]; } }); return [lo, hi]; };
+  const rng = (lo, hi, a, b) => { const sp = Math.max(hi - lo, 1e-12); return [lo - a * sp, hi + b * sp]; };
+  const ig = mm(M.iG, M.iCgs, M.iCgd), idr = mm(M.iD, M.iR), vg = mm(M.vGS), vd = mm(M.vDS), iref = PP.E / PP.RG, idon = Math.max(M.IDon, 1e-9);
+  const ranges = [rng(0, PP.E, 0.2, 0.8), rng(Math.min(ig[0], w1 > M.tB ? -0.25 * iref : 0), Math.max(ig[1], w0 < M.tB ? 0.25 * iref : 0), 0.12, 0.36), rng(Math.min(0, vg[0]), Math.max(PP.E, vg[1]), 0.1, 0.3), rng(Math.min(0, idr[0]), Math.max(idr[1], idon), 0.1, 0.34), rng(Math.min(0, vd[0]), Math.max(PP.VDD, vd[1]), 0.1, 0.3)];
+  const Y = (p, v) => tops[p] + hs[p] * (1 - (v - ranges[p][0]) / (ranges[p][1] - ranges[p][0]));
+  const data = [M.eG, M.iG, M.vGS, M.iD, M.vDS], col = [COL.ink, COL.amp, COL.volt, COL.amp, COL.volt], names = ['e_{G}(t)', 'i_{G}(t)', 'v_{GS}(t)', 'i_{D}(t)', 'v_{DS}(t)'];
+  const levels = [
+    [[PP.E, volt(PP.E)], [0, '0']],
+    [[0, '0'], [iref, two(fmtI(iref))]].concat(w1 > M.tB ? [[-iref, two(fmtI(-iref))]] : []),
+    [[PP.E, volt(PP.E)], [0, '0'], [PP.VTH, volt(PP.VTH)]].concat(M.VP !== null ? [[M.VP, volt(M.VP)]] : []),
+    [[0, '0'], [M.IDon, two(fmtI(M.IDon))]],
+    [[PP.VDD, volt(PP.VDD)], [M.VDSon, volt(M.VDSon)], [M.vh, '50 %']].concat(vd[0] < -0.04 * PP.VDD ? [[0, '0']] : []),
+  ];
+  const tags = [[], [], [[PP.E, 'E'], [PP.VTH, 'V_{TH}', true]].concat(M.VP !== null ? [[M.VP, 'V_{P}']] : []), [[M.IDon, M.tri ? 'I_{DTR}' : 'I_{D}']], [[PP.VDD, 'V_{DD}'], [M.VDSon, M.tri ? 'V_{DSTR}' : 'V_{DS}', !M.tri]]];
+  const line = (p, A, color, wd, dsh) => { c.save(); c.beginPath(); c.rect(L, tops[p], W - L - R, hs[p]); c.clip(); c.strokeStyle = color; c.lineWidth = wd; c.setLineDash(dsh || []); c.beginPath(); for (let k = i0; k <= i1; k++) { const x = X(M.t[k]), y = Y(p, A[k]); if (k === i0) c.moveTo(x, y); else { if (p === 0) c.lineTo(x, Y(p, A[k - 1])); c.lineTo(x, y); } } c.stroke(); c.setLineDash([]); c.restore(); };
+  for (let p = 0; p < 5; p++) {
+    c.strokeStyle = COL.rule; c.lineWidth = 1; c.strokeRect(L + 0.5, tops[p] + 0.5, W - L - R - 1, hs[p] - 1);
+    const used = [];
+    levels[p].forEach(l => {
+      const y = Y(p, l[0]); if (y < tops[p] + 2 || y > tops[p] + hs[p] - 2) return;
+      c.strokeStyle = l[0] === 0 ? COL.axis : COL.grid; c.lineWidth = l[0] === 0 ? 0.8 : 1; c.setLineDash(l[0] === 0 ? [] : [4, 4]); c.beginPath(); c.moveTo(L, y); c.lineTo(W - R, y); c.stroke(); c.setLineDash([]);
+      if (used.every(u => Math.abs(u - y) >= 11.5)) { txt(c, [[l[1], '']], L - 6, y + 4, { align: 'right', size: small ? 10 : 11.5, color: COL.ink2, weight: 400 }); used.push(y); }
+    });
+    tags[p].forEach(g => { const y = Y(p, g[0]), yt = g[2] ? y + 12 : y - 4; if (yt < tops[p] + 12 || yt > tops[p] + hs[p] - 2) return; txt(c, P(g[1]), W - R - 6, yt, { align: 'right', size: 11, color: COL.muted, weight: 600 }); });
+    if (p === 1) { line(p, M.iCgs, COL.q1, 1.6); line(p, M.iCgd, COL.fw, 1.6); }
+    if (p === 3) line(p, M.iR, COL.q1, 1.4, [5, 4]);
+    line(p, data[p], col[p], 2);
+    let lx = L + 7; lx += txt(c, P(names[p]), lx, tops[p] + 15, { size: 13, weight: 600, color: col[p] }) + 12;
+    if (p === 1) { lx += txt(c, P('prin C_{gs}'), lx, tops[p] + 15, { size: 11.5, weight: 600, color: COL.q1I }) + 10; txt(c, P('prin C_{gd}'), lx, tops[p] + 15, { size: 11.5, weight: 600, color: COL.fwI }); }
+    if (p === 3) txt(c, P(small ? 'întrerupt: prin R_{D}' : 'prin canal; întrerupt: curentul prin R_{D}'), lx, tops[p] + 15, { size: 11.5, weight: 600, color: COL.q1I });
+  }
+  // fronturile sursei și timpii de propagare
+  [[M.tA, 't_{A}'], [M.tB, 't_{B}'], [M.tA + M.T, 't_{A}']].forEach(m => { if (m[0] <= w0 || m[0] >= w1) return; const x = X(m[0]); c.strokeStyle = COL.muted; c.lineWidth = 0.8; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(x, T); c.lineTo(x, T + ph); c.stroke(); c.setLineDash([]); txt(c, P(m[1]), x + 4, tops[0] + hs[0] - 5, { size: 11.5, color: COL.muted, weight: 500 }); });
+  [[M.tA, M.tpHL, 't_{pHL}'], [M.tB, M.tpLH, 't_{pLH}']].forEach(m => {
+    if (m[1] === null) return; const xa = X(m[0]), xb = X(m[0] + m[1]), y = Y(4, M.vh); if (xb < L || xa > W - R) return;
+    c.fillStyle = COL.volt; c.beginPath(); c.arc(xb, y, 3.4, 0, 6.2832); c.fill();
+    if (xb - xa > 26) { c.strokeStyle = COL.volt; c.lineWidth = 1.2; c.beginPath(); c.moveTo(Math.max(xa, L), y - 9); c.lineTo(xb, y - 9); c.moveTo(Math.max(xa, L), y - 13); c.lineTo(Math.max(xa, L), y - 5); c.moveTo(xb, y - 13); c.lineTo(xb, y - 5); c.stroke(); txt(c, P(m[2]), (Math.max(xa, L) + xb) / 2, y - 14, { align: 'center', size: 11, weight: 600, color: COL.volt }); }
+  });
+  // numerele intervalelor și timpii
+  const yN = T + ph + 14, INK = { eq: COL.eqI, q1: COL.q1I, fw: COL.fwI, rv: COL.rvI, am: COL.amI }, FILL = { eq: COL.eqT, q1: COL.q1T, fw: COL.fwT, rv: COL.rvT, am: COL.amT };
+  segs.sort((a, b) => a[1] - b[1]); for (let k = segs.length - 1; k > 0; k--) if (segs[k][0] === segs[k - 1][0]) { segs[k - 1][2] = segs[k][2]; segs.splice(k, 1); }
+  segs.forEach(sg => { const xa = X(sg[1]), xb = X(sg[2]); if (xb - xa < 15) return; const xm = (xa + xb) / 2, st = INT[sg[0]][0], two2 = sg[0] >= 10; c.fillStyle = FILL[st]; c.strokeStyle = INK[st]; c.lineWidth = 1; c.beginPath(); c.arc(xm, yN, two2 ? 9.5 : 8.5, 0, 6.2832); c.fill(); c.stroke(); txt(c, [[String(sg[0]), '']], xm, yN + 4, { align: 'center', size: two2 ? 10.5 : 11.5, weight: 600, color: INK[st] }); });
+  const yB = T + ph + 31, br = [];
+  if (M.t1 !== null) br.push([M.tA, M.t1, 't_{d}', COL.q1I]);
+  if (M.t1 !== null && M.t3 !== null) br.push([M.t1, M.t3, 't_{f}', COL.rvI]);
+  let lastX = -99;
+  br.forEach(b => {
+    let xa = X(b[0]), xb = X(b[1]); if (xb < L + 2 || xa > W - R - 2) return;
+    const ca = xa >= L - 0.5, cb = xb <= W - R + 0.5; xa = Math.max(xa, L); xb = Math.min(xb, W - R);
+    c.strokeStyle = b[3]; c.fillStyle = b[3]; c.lineWidth = 1.2; c.beginPath(); if (ca) { c.moveTo(xa, yB - 5); c.lineTo(xa, yB + 5); } if (cb) { c.moveTo(xb, yB - 5); c.lineTo(xb, yB + 5); } c.moveTo(xa, yB); c.lineTo(xb, yB); c.stroke();
+    const xm = Math.max((xa + xb) / 2, lastX + 18); txt(c, P(b[2]), xm, yB + 17, { align: 'center', size: 11.5, weight: 600, color: b[3] }); lastX = xm;
+  });
+  // axa timpului
+  const ref = S.view === 'off' ? M.tB : M.tA, step = niceStep(w1 - w0, small ? 4 : 7), u = fmtT(step * 3)[1], sc = { s: 1, ms: 1e3, 'µs': 1e6, ns: 1e9 }[u], yT = H - 8;
+  for (let k = Math.ceil((w0 - ref) / step); k * step + ref <= w1 + 1e-18; k++) { const x = X(ref + k * step); c.strokeStyle = COL.axis; c.lineWidth = 0.8; c.beginPath(); c.moveTo(x, T + ph); c.lineTo(x, T + ph + 4); c.stroke(); txt(c, [[(k === 0 ? '0' : String(+(k * step * sc).toPrecision(6)).replace('-', '−')), '']], x, yT, { align: 'center', size: 11, color: COL.ink2, weight: 400 }); }
+  txt(c, P('t − ' + (S.view === 'off' ? 't_{B}' : 't_{A}') + ' (' + u + ')'), L - 8, yT, { align: 'right', size: 11, color: COL.muted, weight: 400 });
+  // cursorul
+  const xc = X(tc), s = sample(tc); c.strokeStyle = COL.ink; c.lineWidth = 1.2; c.beginPath(); c.moveTo(xc, T); c.lineTo(xc, T + ph); c.stroke();
+  [s.e, s.ig, s.vgs, s.id, s.vds].forEach((v, p) => { c.fillStyle = col[p]; c.strokeStyle = COL.bg; c.lineWidth = 1.5; c.beginPath(); c.arc(xc, clamp(Y(p, v), tops[p] + 2, tops[p] + hs[p] - 2), 4.2, 0, 6.2832); c.fill(); c.stroke(); });
+}
+const cur = (i, ref) => Math.abs(i) < 1e-3 * Math.max(ref, 1e-12) ? '≈ 0' : two(fmtI(i));
+function sample(t) {
+  const a = M.idx(t), b = Math.min(M.n - 1, a + 1), f = M.t[b] > M.t[a] ? clamp((t - M.t[a]) / (M.t[b] - M.t[a]), 0, 1) : 0, Li = A => A[a] + (A[b] - A[a]) * f;
+  return { e: M.eG[b], ig: Li(M.iG), vgs: Li(M.vGS), vds: Li(M.vDS), id: Li(M.iD), ir: Li(M.iR), cgs: Li(M.iCgs), cgd: Li(M.iCgd) };
+}
+
+/* ---------- planul caracteristicilor de ieșire (Figura 4.2) ---------- */
+function drawPlane() {
+  const cv = $('#pv'), { c, W, H } = prep(cv), small = W < 520, L = small ? 58 : 76, R = small ? 12 : 16, T = 14, B = 40, pw = W - L - R, ph = H - T - B, PP = params(), K = PP.K, VTH = PP.VTH;
+  const xmax = 1.08 * Math.max(PP.VDD, M.vdMax), ymax = 1.25 * Math.max(M.IDpk, PP.VDD / PP.RD, M.IDon), X = v => L + v / xmax * pw, Y = i => T + ph * (1 - i / ymax), s = sample(tc);
+  c.save(); c.beginPath(); c.rect(L, T, pw, ph); c.clip();
+  // regiunile: triodă (la stânga limitei i_D = K·v_DS²) și activă
+  c.fillStyle = COL.fwT; c.globalAlpha = 0.55; c.fillRect(L, T, pw, ph); c.fillStyle = COL.bg; c.globalAlpha = 1; c.beginPath(); c.moveTo(X(0), Y(0)); for (let q = 0; q <= 60; q++) { const v = Math.sqrt(ymax * 1.05 / K) * q / 60; c.lineTo(X(v), Y(K * v * v)); } c.lineTo(X(0), Y(ymax * 1.05)); c.closePath(); c.fill();
+  c.fillStyle = COL.amT; c.globalAlpha = 0.8; c.fill(); c.globalAlpha = 1;
+  c.strokeStyle = COL.am; c.lineWidth = 1.2; c.setLineDash([5, 4]); c.beginPath(); for (let q = 0; q <= 60; q++) { const v = Math.sqrt(ymax * 1.05 / K) * q / 60; if (q) c.lineTo(X(v), Y(K * v * v)); else c.moveTo(X(v), Y(0)); } c.stroke(); c.setLineDash([]);
+  // caracteristicile pentru v_GS = E și pentru v_GS din momentul ales
+  const chr = (vgs, color, wd) => { c.strokeStyle = color; c.lineWidth = wd; c.beginPath(); for (let q = 0; q <= 160; q++) { const v = xmax * q / 160, i = ids(vgs, v, K, VTH)[0]; if (q) c.lineTo(X(v), Y(i)); else c.moveTo(X(v), Y(i)); } c.stroke(); };
+  chr(PP.E, COL.muted, 1.3); if (s.vgs > VTH) chr(s.vgs, COL.ink, 2.2);
+  // dreapta de sarcină și regiunea de blocare
+  c.strokeStyle = COL.q1; c.lineWidth = 2; c.beginPath(); c.moveTo(X(0), Y(PP.VDD / PP.RD)); c.lineTo(X(PP.VDD), Y(0)); c.stroke();
+  c.strokeStyle = COL.rv; c.lineWidth = 3; c.beginPath(); c.moveTo(X(0), Y(0) - 1.5); c.lineTo(X(xmax), Y(0) - 1.5); c.stroke();
+  // traiectoria punctului de funcționare în comutația afișată
+  const off = tc >= M.tB, ka = M.idx(off ? M.tB : M.tA), kb = M.idx(off ? M.tEnd : M.tB), kc = M.idx(tc);
+  c.strokeStyle = COL.amp; c.globalAlpha = 0.35; c.lineWidth = 1.6; c.beginPath(); for (let k = ka; k <= kb; k++) { const x = X(M.vDS[k]), y = Y(M.iD[k]); if (k === ka) c.moveTo(x, y); else c.lineTo(x, y); } c.stroke(); c.globalAlpha = 1;
+  if (tc >= M.tA) { c.strokeStyle = COL.amp; c.lineWidth = 2.6; c.beginPath(); for (let k = ka; k <= kc; k++) { const x = X(M.vDS[k]), y = Y(M.iD[k]); if (k === ka) c.moveTo(x, y); else c.lineTo(x, y); } c.lineTo(X(s.vds), Y(s.id)); c.stroke(); }
+  // curentul prin R_D (pe dreapta de sarcină) față de cel prin canal
+  if (Math.abs(s.id - s.ir) > 0.02 * ymax) { c.strokeStyle = COL.q1; c.lineWidth = 1.2; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(s.vds), Y(s.ir)); c.lineTo(X(s.vds), Y(s.id)); c.stroke(); c.setLineDash([]); c.fillStyle = COL.bg; c.strokeStyle = COL.q1; c.lineWidth = 1.6; c.beginPath(); c.arc(X(s.vds), Y(s.ir), 4, 0, 6.2832); c.fill(); c.stroke(); }
+  c.restore();
+  c.strokeStyle = COL.rule; c.lineWidth = 1; c.strokeRect(L + 0.5, T + 0.5, pw - 1, ph - 1);
+  // stările staționare și punctul curent
+  const dot = (v, i, color, r) => { c.fillStyle = color; c.strokeStyle = COL.bg; c.lineWidth = 1.5; c.beginPath(); c.arc(X(v), clamp(Y(i), T + 3, T + ph - 3), r, 0, 6.2832); c.fill(); c.stroke(); };
+  dot(PP.VDD, 0, COL.ink2, 4.2); dot(M.VDSon, M.IDon, COL.ink2, 4.2);
+  txt(c, P('M_{B}'), X(PP.VDD) - 4, Y(0) - 10, { align: 'right', size: 12, weight: 600, color: COL.ink2 }); txt(c, P(M.tri ? 'M_{T}' : 'M_{A}'), X(M.VDSon) + 9, Y(M.IDon) - 9, { size: 12, weight: 600, color: COL.ink2 });
+  dot(s.vds, s.id, COL.ink, 5.2);
+  // axe
+  const sx = niceStep(xmax, small ? 4 : 7), sy = niceStep(ymax, 4), iu = fmtI(ymax * 0.8)[1], isc = { A: 1, mA: 1e3, 'µA': 1e6, nA: 1e9 }[iu];
+  for (let v = 0; v <= xmax + 1e-12; v += sx) { c.strokeStyle = COL.axis; c.lineWidth = 0.8; c.beginPath(); c.moveTo(X(v), T + ph); c.lineTo(X(v), T + ph + 4); c.stroke(); txt(c, [[String(+v.toPrecision(4)), '']], X(v), T + ph + 16, { align: 'center', size: 11, color: COL.ink2, weight: 400 }); }
+  for (let i = 0; i <= ymax + 1e-15; i += sy) txt(c, [[String(+(i * isc).toPrecision(4)), '']], L - 6, Y(i) + 4, { align: 'right', size: small ? 10 : 11.5, color: COL.ink2, weight: 400 });
+  txt(c, P('v_{DS} (V)'), L + pw / 2, H - 6, { align: 'center', size: 11.5, color: COL.muted, weight: 400 }); txt(c, P('i_{D} (' + iu + ')'), L + 7, T + 16, { size: 13, weight: 600, color: COL.amp });
+  // legendă
+  const lx = L + pw - 8; let ly = T + 17; const leg = (parts, color) => { txt(c, parts, lx, ly, { align: 'right', size: small ? 11 : 12.5, color: color || COL.ink2, weight: 600 }); ly += small ? 15 : 17; };
+  leg(P('v_{GS} = ' + volt(s.vgs) + (s.vgs > VTH ? '' : ' < V_{TH}')), COL.ink); leg(P('prin canal: i_{D} ' + (cur(s.id, M.IDon)[0] === '≈' ? '' : '= ') + cur(s.id, M.IDon)), COL.amp); leg(P('prin R_{D}: ' + cur(s.ir, M.IDon)), COL.q1I);
+  if (!small) { txt(c, P('triodă'), X(0) + 6, T + 34, { size: 11.5, weight: 600, color: COL.amI }); txt(c, P('regiunea activă'), X(xmax * 0.55), T + ph * 0.42, { size: 11.5, weight: 600, color: COL.fwI }); txt(c, P('blocare'), X(xmax * 0.42), Y(0) - 8, { size: 11.5, weight: 600, color: COL.rvI }); }
+}
+
+/* ---------- actualizarea ---------- */
+function setWindow() {
+  const T = M.T, half = T / 2;
+  if (S.view === 'per') win = [M.tA - 0.08 * T, M.tA + 0.92 * T];
+  else if (S.view === 'on') { const end = M.t4 !== null ? M.t4 - M.tA : M.tq !== null ? M.tq - M.tA : half, w = Math.min(half, Math.max(1.15 * end, 1.6 * (M.ton === null ? 0 : M.ton))); win = [M.tA - 0.08 * w, M.tA + w]; }
+  else { const end = M.t8 !== null ? M.t8 - M.tB : half, w = Math.min(half, Math.max(1.12 * end, 1.3 * (M.toff === null ? 0 : M.toff))); win = [M.tB - 0.08 * w, M.tB + w]; }
+}
+function update() {
+  const k = JSON.stringify(params()), PP = params();
+  if (k !== key) { key = k; M = simulate(PP); tc = null; }
+  const old = win.slice(); setWindow();
+  if (tc === null || old[0] !== win[0] || old[1] !== win[1]) tc = win[0];
+  const v = { e: [fmt(S.e, 1), 'V'], rg: fmtR(RGV[S.rg]), cgd: CGD[S.cgd] ? fmtC(CGD[S.cgd]) : ['fără', ''], cds: CDS[S.cds] ? fmtC(CDS[S.cds]) : ['fără', ''], rd: fmtR(RDV[S.rd]), vdd: [fmt(S.vdd, 0), 'V'], cgs: fmtC(CGS[S.cgs]), vth: [fmt(S.vth, 1), 'V'] };
+  Object.keys(UI).forEach(q => { UI[q].inp.value = S[q]; UI[q].out.innerHTML = `${v[q][0]}<small>${v[q][1]}</small>`; UI[q].inp.setAttribute('aria-valuetext', v[q].join(' ')); });
+  $('#view').querySelectorAll('.btn').forEach(b => b.setAttribute('aria-pressed', b.getAttribute('data-v') === S.view ? 'true' : 'false'));
+  E.rgv.textContent = two(fmtR(PP.RG)); E.rdv.textContent = two(fmtR(PP.RD)); E.vddv.textContent = '= ' + volt(PP.VDD);
+  // rezultate
+  const Tm = t => (t === null ? ['–', ''] : fmtT(t)), num = (k2, a, title) => `<div class="num" title="${title}"><span class="k">${Hm(k2)}</span><span class="v">${a[0]}</span><span class="u">${a[1]}</span></div>`;
+  $('#keys').innerHTML = num('t_{d}', Tm(M.td), 'Timpul de întârziere, până când v_GS atinge V_TH') + num('t_{f}', Tm(M.tf), 'Timpul de cădere, de la t_1 până la limita dintre regiunea activă și cea de triodă') + num('t_{on}', Tm(M.ton), 'Timpul de comutație directă, t_d + t_f') + num('t_{pHL}', Tm(M.tpHL), 'Timpul de propagare HIGH → LOW al ieșirii') +
+    num('t_{off}', Tm(M.toff), 'De la t_B până când v_DS a parcurs 90 % din excursie') + num('t_{pLH}', Tm(M.tpLH), 'Timpul de propagare LOW → HIGH al ieșirii') + num('V_{P}', M.VP === null ? ['–', ''] : [fmt(M.VP, 2), 'V'], 'Tensiunea de platou, la mijlocul intervalului 4');
+  const ov = PP.E - PP.VTH, isat = PP.K * ov * ov, need = (PP.VDD - ov) / PP.RD, N = need > 0 ? isat / need : Infinity, st = N >= 1.5 ? 'fw' : N >= 1 ? 'am' : 'rv';
+  $('#lim').innerHTML = `<div class="row" data-st="${st}"><b>${Hm('K·(E − V_{TH})^{2} > (V_{DD} − E + V_{TH})/R_{D}')}</b><span class="val">${Hm(two(fmtI(isat)) + (N >= 1 ? ' > ' : ' < ') + (need > 0 ? two(fmtI(need)) : '0'))}</span><span>${Hm('raportul celor doi curenți')}</span><span class="val">${isFinite(N) ? p3(N) : '∞'}</span><div class="meter"><i style="width:${clamp(100 * Math.log10(Math.max(Math.min(N, 100), 0.1) * 10) / 3, 2, 100).toFixed(1)}%"></i></div></div>`;
+  const g = (b, f) => `<div class="g"><b>${Hm(b)}</b><div class="f">${Hm(f)}</div></div>`, lnr = Math.log(PP.E / (PP.E - PP.VTH)); let h = '';
+  h += g(M.tri ? 'Starea de conducție (triodă)' : 'Starea de conducție (regiunea activă)', M.tri ? 'V_{DSTR} = ' + volt(M.VDSon) + ', soluția mai mică decât E − V_{TH} = ' + volt(ov) + ';  I_{DTR} = (V_{DD} − V_{DSTR})/R_{D} = ' + two(fmtI(M.IDon)) : 'I_{D} = K·(E − V_{TH})^{2} = ' + two(fmtI(M.IDon)) + ';  V_{DS} = V_{DD} − R_{D}·I_{D} = ' + volt(M.VDSon) + ' > E − V_{TH}');
+  h += g('Întârzierea', 't_{d} = R_{G}·C_{gs}·ln(E/(E − V_{TH})) = ' + two(fmtT(PP.RG * PP.Cgs * lnr)) + (PP.Cgd ? ';  cu C_{gd} în paralel cu C_{gs}: ' + two(fmtT(PP.RG * (PP.Cgs + PP.Cgd) * lnr)) : '') + ';  în simulare: ' + two(Tm(M.td)));
+  if (M.tri && M.VP !== null) { const vpe = PP.VTH + Math.sqrt(M.IDon / PP.K), tpe = PP.RG * PP.Cgd * (PP.VDD - (M.VP - PP.VTH)) / (PP.E - M.VP);
+    h += g('Platoul', 'canalul conduce I_{DTR} la v_{GS} = V_{TH} + √(I_{DTR}/K) = ' + volt(vpe) + ';  în simulare, v_{GS} trece în intervalul 4 de la ' + volt(M.VP2) + ' la ' + volt(M.VP3) + (M.VP2 > vpe + 0.1 ? ', mai sus, pentru că prin canal trece și curentul de descărcare al lui C_{ds}' : '') + ';  durata: R_{G}·C_{gd}·(V_{DD} − V_{P} + V_{TH})/(E − V_{P}) ≈ ' + two(fmtT(tpe)) + ', în simulare ' + two(fmtT(M.tpl))); }
+  h += g('Semiperioada sursei', 'T/2 = ' + two(fmtT(M.T / 2)) + ', aleasă automat');
+  $('#calc').innerHTML = h;
+  let note = '';
+  if (!M.tri) note = 'Curentul pe care îl poate da canalul la v_{GS} = E, K·(E − V_{TH})^{2} = ' + two(fmtI(isat)) + ', este mai mic decât cel cerut de dreapta de sarcină: TEC rămâne în regiunea activă, cu v_{DS} = ' + volt(M.VDSon) + '. Circuitul nu mai este un comutator bun: este nevoie de E mai mare sau de R_{D} mai mare.';
+  else if (!PP.Cgd) note = 'Fără C_{gd}, nimic nu leagă drena de grilă: v_{GS} urcă fără platou, iar t_{f} depinde doar de cât de repede trece v_{GS} de la V_{TH} la valoarea care duce TEC în triodă' + (PP.Cds ? ' și de descărcarea lui C_{ds}.' : '.');
+  else if (M.IDpk > 1.3 * M.IDon) note = 'Canalul descarcă întâi C_{ds}: i_{D} urcă până la ' + two(fmtI(M.IDpk)) + ', de ' + p3(M.IDpk / M.IDon) + ' ori I_{DTR}, înainte ca v_{DS} să fi scăzut. Prin R_{D} curentul nu depășește V_{DD}/R_{D}; diferența vine din capacități (linia punctată din planul caracteristicilor).';
+  else if (M.tpl !== null && M.ton !== null) note = 'Platoul ocupă ' + fmt(100 * M.tpl / M.ton, 0) + ' % din t_{on}. Durata lui crește cu R_{G} și cu C_{gd} și scade când E este mai mare; întârzierea t_{d} crește cu R_{G}·(C_{gs} + C_{gd}).';
+  $('#note').innerHTML = Hm(note);
+  $('#pnote').innerHTML = Hm('Dreapta de sarcină (albastru) dă curentul prin R_{D}, iar M_{B} și ' + (M.tri ? 'M_{T}' : 'M_{A}') + ' sunt stările staționare, ca în Figura 4.2. Curba groasă este caracteristica de ieșire pentru v_{GS} din momentul ales, iar cea subțire, pentru v_{GS} = E. În timpul comutației, punctul de funcționare al canalului se abate de la dreapta de sarcină, pentru că o parte din curent vine din C_{ds} și C_{gd}.');
+  syncPlay(); frame();
+}
+function frame() {
+  const s = sample(tc), n = intervalAt(tc), PP = params(), iref = PP.E / PP.RG;
+  E.ebv.textContent = volt(s.e); E.vgsv.textContent = volt(s.vgs); E.vdsv.textContent = volt(s.vds); E.igv.textContent = cur(s.ig, iref); E.idv.textContent = cur(s.id, M.IDon);
+  const onG = Math.abs(s.ig) > 0.02 * iref, dirG = s.ig >= 0, onD = s.id > 0.03 * Math.max(M.IDon, 1e-12), tot = Math.abs(s.cgs) + Math.abs(s.cgd), gs = onG && Math.abs(s.cgs) > 0.3 * tot, gd = onG && Math.abs(s.cgd) > 0.3 * tot;
+  E.iga.setAttribute('d', !onG ? '' : dirG ? 'M 174,97 L 198,104 L 174,111 Z' : 'M 198,97 L 174,104 L 198,111 Z');
+  E.ida.setAttribute('d', !onD ? '' : 'M 285,64 L 292,84 L 299,64 Z');
+  E.flg1.style.display = gs && s.cgs > 0 ? '' : 'none'; E.flg2.style.display = gs && s.cgs < 0 ? '' : 'none'; E.flm1.style.display = gd && s.cgd > 0 ? '' : 'none'; E.flm2.style.display = gd && s.cgd < 0 ? '' : 'none'; E.fld.style.display = onD && !gd ? '' : 'none';
+  const big = (a, b) => onG && Math.abs(a) >= Math.abs(b); E.cgsP.classList.toggle('on', big(s.cgs, s.cgd)); E.cgsL.classList.toggle('on', big(s.cgs, s.cgd)); E.cgdP.classList.toggle('on', onG && Math.abs(s.cgd) > Math.abs(s.cgs)); E.cgdL.classList.toggle('on', onG && Math.abs(s.cgd) > Math.abs(s.cgs));
+  let st = INT[n][0], name = 'Intervalul ' + n + '. ' + INT[n][1], desc = INT[n][2];
+  if (n === 6 && !M.tri) { st = 'am'; name = 'Intervalul 6. Conducție în regiunea activă, fără triodă'; desc = 'v_{GS} = E, dar curentul K·(E − V_{TH})^{2} este mai mic decât cel cerut de dreapta de sarcină: v_{DS} rămâne mare, iar TEC nu ajunge în triodă.'; }
+  if (n === 3 && !M.tri) desc = 'v_{GS} a depășit V_{TH}: i_{D} = K·(v_{GS} − V_{TH})^{2} crește odată cu v_{GS}, iar v_{DS} scade. TEC rămâne în regiunea activă.';
+  $('#status').setAttribute('data-st', st); $('#statusTxt').innerHTML = `<b>${Hm(name)}</b><span>${Hm(desc)}</span>`;
+  const ovn = s.vgs - PP.VTH, reg = ovn <= 0 ? 'eq' : s.vds >= ovn ? 'am' : 'fw';
+  E.q.setAttribute('data-st', reg); E.qst.textContent = reg === 'eq' ? 'blocat' : reg === 'fw' ? 'în triodă' : 'activ';
+  drawWaves(); drawPlane();
+}
+function tick(ts) {
+  if (S.play && M) { if (lastTs !== null) { tc += (win[1] - win[0]) * Math.min(0.1, (ts - lastTs) / 1000) / SWEEP; if (tc > win[1]) tc = win[0]; frame(); } lastTs = ts; } else lastTs = null;
+  requestAnimationFrame(tick);
+}
+
+/* ---------- pornirea ---------- */
+function snapshot() { return { S: Object.assign({}, S), f: (tc - win[0]) / (win[1] - win[0]) }; }
+function start(d) {
+  try { if (d && d.S) Object.keys(S).forEach(k => { if (k in d.S && typeof d.S[k] === typeof S[k]) S[k] = d.S[k]; }); } catch (e) { /* stare veche, ignorată */ }
+  colors(); buildControls(); drawSchematic(); update();
+  if (d && typeof d.f === 'number' && isFinite(d.f)) { tc = win[0] + clamp(d.f, 0, 1) * (win[1] - win[0]); frame(); }
+  if (window.matchMedia) { const mq = matchMedia('(prefers-color-scheme: dark)'), fn = () => { colors(); frame(); }; if (mq.addEventListener) mq.addEventListener('change', fn); else if (mq.addListener) mq.addListener(fn); }
+  let rt = null; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(frame, 60); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(frame);
+  requestAnimationFrame(tick);
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(snapshot);
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+
+})();
+</script>
+</body>
+</html>

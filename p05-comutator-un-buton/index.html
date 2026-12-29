@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comutator ON/OFF cu un singur buton</title>
+<meta name="claude:search" content="Aplicație interactivă în limba română pentru cursul Circuite electronice fundamentale: un comutator ON/OFF cu un singur buton, realizat cu două tranzistoare bipolare legate în buclă (circuit latch) și un condensator de memorie. Cititorul apasă butonul, modifică rezistoarele, condensatorul, factorul β și lampa și urmărește pe schemă și pe formele de undă cum basculează circuitul, cum memorează condensatorul starea opusă și în ce condiții se păstrează cele două stări stabile.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+  --page:#eceff3;--panel:#ffffff;--panel-2:#f4f6f8;--ink:#1a2130;--ink-2:#3a4354;--muted:#5b6577;--rule:#d7dce3;--rule-2:#bcc4cf;--focus:#3451c6;
+  --q1:#2f5bd3;--q1-tint:#e4ebfb;--q1-ink:#2143a8;--q2:#1f8b51;--q2-tint:#e0f2e7;--q2-ink:#146a3c;
+  --fw:#1f8b51;--fw-tint:#e0f2e7;--fw-ink:#146a3c;--rv:#cc3a31;--rv-tint:#fbe4e2;--rv-ink:#9f261f;--eq:#5b6577;--eq-tint:#eef1f5;--eq-ink:#3a4354;
+  --plot-bg:#ffffff;--axis:#283041;--grid:#e3e7ec;--wire:#212938;--led:#f2a516;--am:#a8650a;--am-tint:#fbefd6;--am-ink:#7d4a04;--volt:#2452c9;--amp:#c2362d;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --q1:#7d9bff;--q1-tint:#1c2542;--q1-ink:#b6c5ff;--q2:#3cc47c;--q2-tint:#18301f;--q2-ink:#86e3b0;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--grid:#262c37;--wire:#c8cfda;--led:#ffc24a;--am:#e6a43c;--am-tint:#33270f;--am-ink:#f3c57a;--volt:#86a6ff;--amp:#ff7a70;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --q1:#7d9bff;--q1-tint:#1c2542;--q1-ink:#b6c5ff;--q2:#3cc47c;--q2-tint:#18301f;--q2-ink:#86e3b0;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--grid:#262c37;--wire:#c8cfda;--led:#ffc24a;--am:#e6a43c;--am-tint:#33270f;--am-ink:#f3c57a;--volt:#86a6ff;--amp:#ff7a70;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.45 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+sub,sup{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.26em}sup{top:-.45em}
+.app{max-width:1720px;margin:0 auto;padding:14px clamp(10px,1.6vw,22px) 20px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 28px;margin-bottom:12px}
+h1{margin:0;font-size:clamp(22px,2.1vw,30px);line-height:1.12;font-weight:600;letter-spacing:-.012em}
+.lede{margin:5px 0 0;color:var(--muted);max-width:86ch}
+.params{margin:0;padding:6px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--panel);font-weight:500;color:var(--ink-2);white-space:nowrap}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(340px,430px);align-items:start}
+@media (min-width:1061px){.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}}
+.pane{background:var(--panel);border:1px solid var(--rule);border-radius:10px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px 6px}
+h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+h3{margin:0 0 7px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.anim,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tools{padding:8px 14px 12px}
+.tb{display:inline-flex;align-items:center;gap:6px;margin-left:8px}
+.tb output{min-width:6.2em;text-align:center;font-weight:600}
+.tb .lab{color:var(--muted);font-size:13.5px}
+.rate{margin:2px 14px 4px;font-size:13.5px;color:var(--muted)}
+.cv{position:relative}.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.stagecv{aspect-ratio:1.62/1;margin:0 6px}.stagecv.six{aspect-ratio:1.18/1}
+.schwrap{overflow-x:auto}
+.sch{display:block;width:min(100%,660px);min-width:470px;height:auto;margin:2px auto 0;padding:0 10px}
+.sch .w{stroke:var(--wire);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sch .f{fill:var(--wire);stroke:none}
+.sch text{fill:var(--ink);font:500 13px var(--font)}
+.sch .val{font-weight:600;font-size:12.5px;fill:var(--ink-2)}
+.sch .q .st{font-size:12px;font-weight:600;fill:var(--muted)}
+.sch .q.on .w{stroke:var(--qc);stroke-width:2.6}.sch .q.on .f{fill:var(--qc)}.sch .q.on .st,.sch .q.on .nm{fill:var(--qc)}
+.sch .flow{fill:none;stroke:var(--qc);stroke-linecap:round;stroke-dasharray:1.5 9.5;stroke-width:4.4;animation:flow .75s linear infinite}
+.sch .flow.thin{stroke-width:3.4}
+.sch.paused .flow{animation-play-state:paused}
+@keyframes flow{to{stroke-dashoffset:-11}}
+@media (prefers-reduced-motion:reduce){.sch .flow{animation:none}}
+.sch .gbox{fill:var(--panel-2);stroke:var(--rule-2);stroke-width:1}.sch .gfill{fill:var(--ink-2)}
+.sch .glow{fill:var(--led);opacity:0}.sch .ledtri{fill:var(--panel)}
+.sch .ar{stroke:var(--muted);stroke-width:1.2;fill:none;stroke-linecap:round}
+.btn{appearance:none;font:inherit;font-size:13.5px;font-weight:500;line-height:1.2;color:var(--ink);background:var(--panel);border:1px solid var(--rule-2);border-radius:6px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--panel-2)}
+.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+.side{display:flex;flex-direction:column}
+.side>*{padding:10px 16px;border-top:1px solid var(--rule)}
+.side>:first-child{border-top:0}
+[data-st="q1"]{--st:var(--q1);--st-tint:var(--q1-tint);--st-ink:var(--q1-ink)}
+[data-st="q2"]{--st:var(--q2);--st-tint:var(--q2-tint);--st-ink:var(--q2-ink)}
+[data-st="fw"]{--st:var(--fw);--st-tint:var(--fw-tint);--st-ink:var(--fw-ink)}
+[data-st="rv"]{--st:var(--rv);--st-tint:var(--rv-tint);--st-ink:var(--rv-ink)}
+.status{display:flex;align-items:center;gap:10px;padding:11px 16px!important;font-weight:600;font-size:15px;line-height:1.3;color:var(--st-ink);background:var(--st-tint);border-radius:10px 10px 0 0;min-height:62px}
+.status i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--st)}
+.src-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.src-name{display:flex;flex-direction:column;margin-right:auto;line-height:1.2}
+.src-name b{font-size:17px;font-weight:600}.src-name span{font-size:12.5px;color:var(--muted)}
+.src-ctl{display:flex;align-items:center;gap:8px;margin-left:auto}
+.src-val{font-size:22px;font-weight:600;min-width:4.6em;text-align:right;letter-spacing:-.01em}
+.src-val small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+.src-val.sm{font-size:18px;min-width:4.4em}
+.step{width:32px;height:32px;padding:0;font-size:19px;display:inline-grid;place-items:center}
+.src+.src{margin-top:6px}
+.src[hidden]{display:none}
+.linkrow{display:flex;justify-content:flex-end;margin:0 0 6px}
+.slider{position:relative;padding:8px 0 20px}
+.ticks{position:absolute;left:0;right:0;bottom:0;height:16px;font-size:11.5px;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:12px;border-radius:6px;background:var(--rule-2);margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;background:transparent;border-radius:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:-5px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+input[type=range]::-moz-range-track{height:12px;background:transparent;border:0}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:2px 22px}
+.num{display:flex;align-items:baseline;gap:6px}
+.num .k{font-size:15px;font-weight:600;color:var(--ink-2)}.num .v{font-size:26px;font-weight:600;letter-spacing:-.01em}.num .u{font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips .btn{border-radius:999px;padding:5px 12px}
+.calc{display:grid;gap:7px;font-size:14px}
+.calc .g b{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:1px}
+.calc .f{color:var(--ink)}
+.note{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
+.lim{display:grid;gap:8px;font-size:14px}
+.lim .row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.lim .row b{font-weight:600}.lim .row span{color:var(--muted)}
+.lim .val{font-weight:600;color:var(--st-ink)}
+.meter{grid-column:1/-1;height:8px;border-radius:4px;background:var(--panel-2);border:1px solid var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--st);border-radius:3px}
+.foot{margin-top:12px;color:var(--muted);font-size:13px;display:grid;gap:4px;max-width:125ch}
+.foot p{margin:0}
+kbd{font:inherit;font-size:12px;border:1px solid var(--rule-2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel)}
+@media (max-width:1060px){.grid{grid-template-columns:minmax(0,1fr)}.stagecv{aspect-ratio:1.35/1}.stagecv.six{aspect-ratio:1/1}}
+@media (max-width:560px){.sch text{font-size:15px}.sch .val{font-size:14px}.sch .q .st{font-size:13.5px}.sch{padding:0 4px}.stagecv{aspect-ratio:.9/1;margin:0}.stagecv.six{aspect-ratio:.68/1}.params{white-space:normal}.tb{margin-left:0}}
+
+[data-st="am"]{--st:var(--am);--st-tint:var(--am-tint);--st-ink:var(--am-ink)}
+[data-st="eq"]{--st:var(--eq);--st-tint:var(--eq-tint);--st-ink:var(--eq-ink)}
+.status{align-items:flex-start;min-height:96px}.status i{margin-top:4px}.status b{display:block;font-size:15.5px}.status span span{display:block;font-weight:400;font-size:14px;color:var(--ink-2);margin-top:2px}
+.seg{display:inline-flex;flex-wrap:wrap}.seg .btn{border-radius:0;margin-left:-1px}.seg .btn:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg .btn:last-child{border-radius:0 6px 6px 0}
+.rowsel{display:grid;gap:8px}.rowsel>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.rowsel .lab{font-size:13.5px;color:var(--muted);min-width:5.2em}
+.stagecv{aspect-ratio:1.08/1}.profcv{aspect-ratio:2.5/1;margin:0 6px}
+.sch{min-width:330px;width:min(100%,540px)}
+.sch .dio .w{stroke:var(--st);stroke-width:2.4}.sch .dio .f{fill:var(--st)}.sch .dio text{fill:var(--st-ink)}
+.sch .ca .w{stroke:var(--wire)}.sch .ca[hidden]{display:none}
+.sch .flow.c{--qc:var(--amp)}
+.side>*{flex-shrink:0}
+.nw{display:none}
+@media (max-width:560px){.wd{display:none}.nw{display:inline}}
+.sch .flow{--qc:var(--amp)}
+.sch .cur{fill:var(--amp)}.sch .curt{fill:var(--amp)}.sch .vol{fill:var(--volt)}.sch .ar.v{stroke:var(--volt)}
+.keys .num .v{font-size:22px}.keys{gap:2px 18px}
+.pnote{margin:2px 14px 10px;font-size:13.5px;color:var(--ink-2);min-height:2.6em}
+.calc .f sub{font-size:.74em}
+@media (max-width:1060px){.profcv{aspect-ratio:1.9/1}.stagecv{aspect-ratio:1/1}}
+@media (max-width:560px){.stagecv{aspect-ratio:.6/1;margin:0}.profcv{aspect-ratio:1.25/1;margin:0}}
+.stagecv{aspect-ratio:1.3/1}
+.sch{min-width:420px;width:min(100%,640px)}
+.pressrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:2px 16px 12px}
+.btn.press{font-size:16px;font-weight:600;padding:12px 22px;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+.btn.press.down{background:var(--q1);color:#fff;border-color:var(--q1);transform:translateY(1px)}
+.pressrow span{font-size:13.5px;color:var(--muted);flex:1 1 220px}
+.sch .hit{fill:transparent;cursor:pointer}
+.sch .kb .w{stroke-width:2.2}.sch .kb.down .w{stroke:var(--q1)}.sch .kb.down text{fill:var(--q1-ink)}
+.sch .lampc{fill:var(--panel)}
+.sch .dot{fill:var(--wire)}
+.sch .oc{fill:var(--panel);stroke:var(--wire);stroke-width:1.6}
+.sch .nm{font-weight:600}
+.lamptype{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px;font-size:14px;color:var(--ink-2)}
+.would{font-weight:600}
+@media (max-width:1060px){.stagecv{aspect-ratio:1.15/1}}
+@media (max-width:560px){.stagecv{aspect-ratio:.66/1;margin:0}.sch{min-width:470px}.btn.press{width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Comutator ON/OFF cu un singur buton</h1>
+      <p class="lede">Prelegerea 5: două inversoare cu TBJ legate în buclă formează un circuit latch, cu două stări stabile. Un singur buton îl trece dintr-o stare în cealaltă, pentru că un condensator ține minte, prin tensiunea de pe el, starea opusă celei curente. Apăsați butonul și urmăriți tensiunile din circuit.</p>
+    </div>
+  </header>
+  <main class="grid">
+    <section class="pane" aria-label="Schema și formele de undă">
+      <div class="bar">
+        <h2>Schema și formele de undă</h2>
+        <div class="anim">
+          <button class="btn" id="bRun" type="button"></button>
+          <button class="btn" id="bReset" type="button">Repornire</button>
+        </div>
+      </div>
+      <div class="schwrap"><svg class="sch" id="sch" viewBox="0 0 620 348" role="img" aria-label="Schema comutatorului: tranzistoarele Q1 și Q2 legate în buclă, lampa în colectorul lui Q2, condensatorul de memorie C_M și butonul K"></svg></div>
+      <div class="pressrow"><button class="btn press" id="bPress" type="button">Apasă butonul K</button><span>Țineți apăsat cât doriți; tasta <kbd>spațiu</kbd> face același lucru. Butonul din schemă poate fi apăsat și el.</span></div>
+      <div class="cv stagecv" id="stage"><canvas id="cv" role="img" aria-label="Formele de undă: starea butonului, tensiunea de pe condensator și din baza lui Q1, tensiunile din colectoare și curentul lămpii"></canvas></div>
+      <p class="pnote" id="pnote"></p>
+    </section>
+    <aside class="pane side" aria-label="Comenzi și rezultate">
+      <div class="status" id="status" data-st="eq"><i></i><span id="statusTxt"></span></div>
+      <div class="keys" id="keys"></div>
+      <div><h3>Acțiuni</h3><div class="chips" id="acts"></div></div>
+      <div><h3>Scenarii</h3><div class="chips" id="chips"></div></div>
+      <div id="srcMain"></div>
+      <div><h3>Condițiile de funcționare</h3><div class="lim" id="lim"></div></div>
+      <div><h3>Celelalte componente</h3><div id="srcAux"></div>
+        <div class="lamptype"><span>Lampa:</span><div class="seg" id="ltype" role="group" aria-label="Tipul lămpii"><button class="btn" type="button" data-v="1">cu LED-uri</button><button class="btn" type="button" data-v="0">rezistivă</button></div></div></div>
+      <div><h3>Mărimi</h3><div class="calc" id="calc"></div><p class="note" id="note"></p></div>
+    </aside>
+  </main>
+  <footer class="foot">
+    <p>Taste: <kbd>spațiu</kbd> apasă butonul K cât timp este ținută, <kbd>P</kbd> oprește sau repornește timpul. Timpul din aplicație curge ca timpul real.</p>
+    <p>Schema: Q<sub>1</sub> și Q<sub>2</sub> sunt două inversoare legate în buclă. Colectorul lui Q<sub>1</sub> comandă direct baza lui Q<sub>2</sub>, iar colectorul lui Q<sub>2</sub> comandă baza lui Q<sub>1</sub> prin R<sub>2</sub> (reacție pozitivă). Lampa este sarcina lui Q<sub>2</sub>. Condensatorul C<sub>M</sub> se încarcă prin R<sub>3</sub> la tensiunea din nodul comun (colectorul lui Q<sub>1</sub> și baza lui Q<sub>2</sub>): aproximativ U<sub>D</sub> când lampa este aprinsă și aproximativ V<sub>CESAT</sub> când este stinsă. Butonul K leagă condensatorul la baza lui Q<sub>1</sub>. La punerea sub tensiune, cu C<sub>M</sub> descărcat, circuitul real pornește cu lampa aprinsă; aplicația pornește din starea cu lampa stinsă.</p>
+    <p>Model: tranzistoare descrise prin modelul Ebers–Moll de curent continuu, cu parametri apropiați de ai unui 2N2222 (I<sub>S</sub> = 14 fA, β<sub>R</sub> = 6, V<sub>T</sub> = 25 mV), fără sarcină stocată; fiecare nod are o capacitate parazită de 100 pF, iar contactul închis are 5 Ω. Lampa cu LED-uri este un șir de trei LED-uri cu rezistor serie (prag de aproximativ 8.4 V), dimensionat pentru curentul ales la 12 V; lampa rezistivă este un rezistor. Calculele de la „Condițiile de funcționare” sunt cele făcute de mână, cu U<sub>D</sub> = 0.7 V și V<sub>CESAT</sub> = 0.2 V, de aceea diferă puțin de valorile simulate.</p>
+    <p><a href="../" style="color:inherit">Circuite electronice fundamentale: toate materialele interactive</a></p>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+/* ---------- modelul ----------
+   Comutator ON/OFF cu un singur buton: două inversoare cu TBJ legate în buclă (circuit latch) și un condensator de memorie.
+     V_CC – R_1 – X (colectorul lui Q_1 = baza lui Q_2);   V_CC – lampă – Y (colectorul lui Q_2);
+     Y – R_2 – B (baza lui Q_1);   B – R_4 – masă;   X – R_3 – M;   M – C_M – masă;   butonul K leagă M de B.
+   Tranzistoarele: modelul Ebers–Moll de curent continuu (fără sarcină stocată), cu parametri apropiați de ai unui 2N2222.
+   Fiecare nod are și o capacitate parazită mică, astfel încât bascularea să se desfășoare în timp, nu instantaneu.
+   Integrare implicită (Euler) cu metoda Newton și pas variabil. */
+const VT = 0.025;
+const QP = { IS: 1.4e-14, BR: 6, CP: 100e-12, RON: 5, UD: 0.7, VCES: 0.2, VF: 8.4, A: 0.15 };
+
+function gauss(A, b, n) {
+  for (let k = 0; k < n; k++) {
+    let p = k; for (let r = k + 1; r < n; r++) if (Math.abs(A[r][k]) > Math.abs(A[p][k])) p = r;
+    if (p !== k) { const t = A[k]; A[k] = A[p]; A[p] = t; const u = b[k]; b[k] = b[p]; b[p] = u; }
+    for (let r = k + 1; r < n; r++) { const m = A[r][k] / A[k][k]; for (let c = k; c < n; c++) A[r][c] -= m * A[k][c]; b[r] -= m * b[k]; }
+  }
+  for (let k = n - 1; k >= 0; k--) { let s = b[k]; for (let c = k + 1; c < n; c++) s -= A[k][c] * b[c]; b[k] = s / A[k][k]; }
+  return b;
+}
+const ex = v => { const z = v / VT; return z > 36 ? Math.exp(36) * (1 + z - 36) : Math.exp(z); };       // exponențiala, prelungită liniar
+const dex = v => { const z = v / VT; return (z > 36 ? Math.exp(36) : Math.exp(z)) / VT; };
+function pnlim(vn, vo) {                    // limitarea pasului pe o joncțiune (ca în SPICE)
+  const vc = 0.5; if (vn > vc && Math.abs(vn - vo) > 2 * VT) { if (vo > 0) { const a = 1 + (vn - vo) / VT; vn = a > 0 ? vo + VT * Math.log(a) : vc; } else vn = VT * Math.log(Math.max(vn / VT, 1.0001)); }
+  return vn;
+}
+// lampa: șir de LED-uri cu rezistor serie (tensiune de prag V_F, cot neted) sau sarcină rezistivă
+function lampFn(P) {
+  if (P.led) { const a = QP.A, VF = QP.VF, Rs = Math.max((12 - VF - 0.1) / P.IL, 0.5); return v => { const z = (v - VF) / a; return z > 30 ? [(v - VF) / Rs, 1 / Rs] : [a / Rs * Math.log1p(Math.exp(z)), 1 / Rs / (1 + Math.exp(-z))]; }; }
+  const RL = 12 / P.IL; return v => [v / RL, 1 / RL];
+}
+function bjt(vbe, vbc, beta) {              // [iC, iB, dC/dvbe, dC/dvbc, dB/dvbe, dB/dvbc]
+  const ef = ex(vbe), er = ex(vbc), df = dex(vbe), dr = dex(vbc), IS = QP.IS;
+  return [IS * (ef - er) - IS / QP.BR * (er - 1), IS / beta * (ef - 1) + IS / QP.BR * (er - 1), IS * df, -IS * dr - IS / QP.BR * dr, IS / beta * df, IS / QP.BR * dr];
+}
+
+function Circuit(P) {
+  const il = lampFn(P), GM = 1e-12;
+  const C = this; C.P = P; C.x = [0, 0, 0, 0]; C.t = 0; C.k = false; C.h = 1e-6;         // x = [v_B, v_X, v_Y, v_M]
+  C.currents = x => {
+    const q1 = bjt(x[0], x[0] - x[1], P.beta), q2 = bjt(x[1], x[1] - x[2], P.beta), l = il(P.VCC - x[2]);
+    return { iC1: q1[0], iB1: q1[1], iC2: q2[0], iB2: q2[1], iL: l[0], iR1: (P.VCC - x[1]) / P.R1, iR2: (x[2] - x[0]) / P.R2, iR3: (x[1] - x[3]) / P.R3, iR4: x[0] / P.R4, iK: C.k ? (x[3] - x[0]) / QP.RON : 0 };
+  };
+  // un pas de integrare; întoarce noua stare sau null dacă metoda Newton nu converge
+  C.try = (x0, dt, k) => {
+    const Gs = k ? 1 / QP.RON : 0, cp = QP.CP / dt, cm = P.C / dt; let x = x0.slice();
+    for (let it = 0; it < 80; it++) {
+      const q1 = bjt(x[0], x[0] - x[1], P.beta), q2 = bjt(x[1], x[1] - x[2], P.beta), l = il(P.VCC - x[2]);
+      const F = [
+        (x[2] - x[0]) / P.R2 - x[0] / P.R4 - q1[1] + Gs * (x[3] - x[0]) - cp * (x[0] - x0[0]),
+        (P.VCC - x[1]) / P.R1 - (x[1] - x[3]) / P.R3 - q1[0] - q2[1] - cp * (x[1] - x0[1]),
+        l[0] - (x[2] - x[0]) / P.R2 - q2[0] - cp * (x[2] - x0[2]),
+        (x[1] - x[3]) / P.R3 - Gs * (x[3] - x[0]) - cm * (x[3] - x0[3])];
+      const J = [
+        [-1 / P.R2 - 1 / P.R4 - q1[4] - q1[5] - Gs - cp - GM, q1[5], 1 / P.R2, Gs],
+        [-q1[2] - q1[3], -1 / P.R1 - 1 / P.R3 + q1[3] - q2[4] - q2[5] - cp - GM, q2[5], 1 / P.R3],
+        [1 / P.R2, -q2[2] - q2[3], -l[1] - 1 / P.R2 + q2[3] - cp - GM, 0],
+        [Gs, 1 / P.R3, 0, -1 / P.R3 - Gs - cm]];
+      const d = gauss(J, [-F[0], -F[1], -F[2], -F[3]], 4);
+      if (!isFinite(d[0] + d[1] + d[2] + d[3])) return null;
+      // limitarea pe cele patru joncțiuni
+      const jo = [x[0], x[0] - x[1], x[1], x[1] - x[2]], jd = [d[0], d[0] - d[1], d[1], d[1] - d[2]]; let kk = 1;
+      const mx = Math.max(Math.abs(d[0]), Math.abs(d[1]), Math.abs(d[2]), Math.abs(d[3]));
+      if (mx < 1e-9) { for (let j = 0; j < 4; j++) x[j] += d[j]; return x; }
+      for (let j = 0; j < 4; j++) if (Math.abs(jd[j]) > 1e-9) { const nv = pnlim(jo[j] + jd[j], jo[j]); kk = Math.min(kk, (nv - jo[j]) / jd[j]); }
+      kk = Math.max(0.02, Math.min(1, kk));
+      for (let j = 0; j < 4; j++) x[j] += kk * d[j];
+    }
+    return null;
+  };
+  // avansează cu durata T; rec(t, x, k) este apelată după fiecare pas acceptat
+  C.advance = (T, rec, hMax) => {
+    hMax = hMax || 5e-4; const hMin = 2e-8; let rem = T, guard = 0;
+    while (rem > 1e-12 && guard++ < 200000) {
+      const dt = Math.min(C.h, rem), xn = C.try(C.x, dt, C.k);
+      let dv = 9; if (xn) { dv = 0; for (let j = 0; j < 4; j++) dv = Math.max(dv, Math.abs(xn[j] - C.x[j])); }
+      if ((!xn || dv > 0.3) && dt > hMin * 1.01) { C.h = Math.max(hMin, dt / 4); continue; }
+      if (xn) C.x = xn;
+      C.t += dt; rem -= dt; if (rec) rec(C.t, C.x, C.k);
+      if (dv < 0.04) C.h = Math.min(hMax, C.h * 1.7); else if (dv > 0.15) C.h = Math.max(hMin, C.h / 2);
+    }
+  };
+  C.press = k => { if (k !== C.k) { C.k = k; C.h = 1e-7; } };
+  C.clone = () => { const D = new Circuit(P); D.x = C.x.slice(); D.t = C.t; D.k = C.k; D.h = C.h; return D; };
+  // aduce circuitul într-o stare staționară, pornind dintr-o estimare
+  C.settle = (guess, k) => { C.x = guess.slice(); C.k = !!k; C.h = 1e-7; C.advance(60 * (P.R3 + P.R2) * P.C + 1, null, 1e3); return C; };
+  C.lampOn = x => il(P.VCC - (x || C.x)[2])[0] > 0.5 * il(P.VCC - QP.VCES)[0];
+  C.ILnom = il(P.VCC - QP.VCES)[0];
+  C.il = il;
+}
+
+// analiza circuitului: cele două stări stabile (simulate) și calculul de mână al condițiilor de saturație
+function analyse(P) {
+  const il = lampFn(P), UD = QP.UD, VS = QP.VCES;
+  const on = new Circuit(P).settle([0, 0.7, 0.1, 0.7], false), off = new Circuit(P).settle([0.66, 0.1, P.VCC, 0.1], false);
+  const A = { on: on.x.slice(), off: off.x.slice(), onOK: on.lampOn(), offOK: !off.lampOn(), ion: on.currents(on.x), ioff: off.currents(off.x) };
+  A.bistable = A.onOK && A.offOK;
+  // lampa aprinsă: Q2 trebuie să fie saturat
+  A.IB2 = (P.VCC - UD) / P.R1; A.IL = il(P.VCC - VS)[0]; A.N2 = P.beta * A.IB2 / A.IL;
+  // lampa stinsă: Q1 trebuie să rămână saturat cu, apoi fără, butonul apăsat; V_Y rezultă din lampă și R_2
+  let lo = 0, hi = P.VCC; for (let n = 0; n < 60; n++) { const m = (lo + hi) / 2; if (il(P.VCC - m)[0] - (m - UD) / P.R2 > 0) lo = m; else hi = m; }
+  A.VY = (lo + hi) / 2; A.IC1 = (P.VCC - VS) / P.R1; A.IB1 = (A.VY - UD) / P.R2 - UD / P.R4; A.N1 = P.beta * A.IB1 / A.IC1;
+  A.IB1h = A.IB1 - (UD - VS) / P.R3; A.N1h = P.beta * A.IB1h / A.IC1;
+  // tensiunea de pe condensator cu butonul ținut apăsat în starea „aprins” (Q1 trebuie să rămână blocat)
+  A.VMh = (UD / P.R3 + VS / P.R2) / (1 / P.R3 + 1 / P.R4 + 1 / P.R2);
+  A.tau = P.R3 * P.C;
+  return A;
+}
+// ce s-ar întâmpla la o apăsare scurtă făcută acum
+function wouldToggle(C, dur) {
+  const D = C.clone(), was = D.lampOn(); D.press(true); D.advance(dur || 0.08); D.press(false); D.advance(0.004); return D.lampOn() !== was;
+}
+
+/* ---------- starea aplicației ---------- */
+const R1V = [2200, 4700, 10000, 22000, 47000], R2V = [47e3, 100e3, 220e3, 470e3, 1e6, 2.2e6], R3V = [10e3, 22e3, 68e3, 150e3, 330e3], R4V = [100e3, 220e3, 510e3, 1e6];
+const CV = [100e-9, 220e-9, 470e-9, 1e-6, 2.2e-6, 4.7e-6, 10e-6], ILV = [0.02, 0.05, 0.1, 0.2, 0.3];
+const DEF = { vcc: 12, r1: 2, r2: 2, r3: 2, r4: 2, c: 3, beta: 200, il: 1, led: 1 };
+const S = Object.assign({ run: true }, DEF);
+const WIN = 6;                                   // secunde afișate pe formele de undă
+let sim = null, A = null, COL = null, last = null, EV = [], pressT = -1, held = false, would = true, wouldAt = -1, toggles = 0, lastLamp = null;
+const ST = [], SK = [], SB = [], SX = [], SY = [], SM = [], SL = [];
+function params() { return { VCC: S.vcc, R1: R1V[S.r1], R2: R2V[S.r2], R3: R3V[S.r3], R4: R4V[S.r4], C: CV[S.c], beta: S.beta, IL: ILV[S.il], led: !!S.led }; }
+
+/* ---------- utilitare ---------- */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function fmt(v, d = 2) { if (!isFinite(v)) return '–'; return (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d).replace('-', '−'); }
+const sig3 = v => { const a = Math.abs(v); return fmt(v, a >= 100 ? 0 : a >= 10 ? 1 : 2); };
+const p3 = v => String(+v.toPrecision(3));
+const Hm = s => s.replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
+function fmtT(t) { const a = Math.abs(t); return a >= 0.9995 ? [sig3(t), 's'] : a >= 0.9995e-3 ? [sig3(t * 1e3), 'ms'] : [sig3(t * 1e6), 'µs']; }
+function fmtI(i) { const a = Math.abs(i); return a >= 0.9995 ? [sig3(i), 'A'] : a >= 0.9995e-3 ? [sig3(i * 1e3), 'mA'] : a >= 0.9995e-6 ? [sig3(i * 1e6), 'µA'] : [sig3(i * 1e9), 'nA']; }
+function fmtR(r) { return r >= 999500 ? [p3(r / 1e6), 'MΩ'] : r >= 999.5 ? [p3(r / 1e3), 'kΩ'] : [p3(r), 'Ω']; }
+function fmtC(c) { return c >= 0.9995e-6 ? [p3(c * 1e6), 'µF'] : [p3(c * 1e9), 'nF']; }
+const two = a => a[0] + ' ' + a[1];
+const volt = v => fmt(v, 2) + ' V';
+const cur = (i, ref) => Math.abs(i) < 1e-3 * Math.max(ref, 1e-9) ? '≈ 0' : two(fmtI(i));
+
+/* ---------- comenzi ---------- */
+const UI = {};
+function srcHTML(id, small) {
+  return `<div class="src" id="${id}"><div class="src-head"><label class="src-name" for="s_${id}"><b></b><span></span></label>` +
+    `<span class="src-ctl"><button class="btn step" type="button" data-d="-1" aria-label="Scade">−</button><output class="src-val${small ? ' sm' : ''}"></output>` +
+    `<button class="btn step" type="button" data-d="1" aria-label="Crește">+</button></span></div>` +
+    `<div class="slider"><input type="range" id="s_${id}"><div class="ticks"></div></div></div>`;
+}
+const posCalc = (v, min, max) => `calc(11px + (100% - 22px) * ${((v - min) / (max - min)).toFixed(4)})`;
+function bind(k, min, max, stepv, ticks, name, hint) {
+  const el = $('#' + k), u = UI[k] = { el, inp: el.querySelector('input'), out: el.querySelector('output'), min, max };
+  Object.assign(u.inp, { min, max, step: stepv });
+  el.querySelector('.src-name b').innerHTML = Hm(name); el.querySelector('.src-name span').innerHTML = Hm(hint.replace(/([A-Za-z])_([A-Za-z0-9]+)/g, '$1_{$2}'));
+  el.querySelector('.ticks').innerHTML = ticks.map(([v, l], i) => i === ticks.length - 1 ? `<span style="right:0;transform:none">${l}</span>` : `<span style="left:${posCalc(v, min, max)}">${l}</span>`).join('');
+  u.inp.addEventListener('input', () => { S[k] = +u.inp.value; update(); });
+  el.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => { S[k] = clamp(+(S[k] + stepv * b.dataset.d).toFixed(4), min, max); update(); }));
+}
+const SCEN = [
+  ['Valorile din schemă', {}],
+  ['Lampă rezistivă', { led: 0 }],
+  ['β mic: 100', { beta: 100 }],
+  ['R_{2} prea mare', { r2: 5 }],
+  ['Lampă de 300 mA', { il: 4 }],
+  ['Memorie lentă: C_{M} = 10 µF', { c: 6 }],
+];
+const ACTS = [
+  ['O apăsare scurtă', () => script([[0.12, 0]])],
+  ['O apăsare lungă, de 2 s', () => script([[2, 0]])],
+  ['Două apăsări prea apropiate', () => script((sim.lampOn() ? [[0.12, 0.8]] : []).concat([[0.1, 0.03], [0.1, 0]]))],
+  ['Punere sub tensiune', () => { clearScope(); sim.x = [0, 0, 0, 0]; sim.k = false; sim.h = 1e-7; EV = []; held = false; lastLamp = null; toggles = 0; }],
+];
+function script(list) {            // [[durata apăsării, pauza de după], …], pornind de acum
+  EV = []; held = false; let t = sim.t + 0.25; if (sim.k) { setK(false); }
+  list.forEach(([d, g]) => { EV.push({ t, k: true }); t += d; EV.push({ t, k: false }); t += g; });
+  if (!S.run) { S.run = true; syncRun(); }
+}
+function buildControls() {
+  $('#srcMain').innerHTML = srcHTML('r3') + srcHTML('c') + srcHTML('r2') + srcHTML('beta');
+  $('#srcAux').innerHTML = srcHTML('r1', true) + srcHTML('r4', true) + srcHTML('il', true) + srcHTML('vcc', true);
+  bind('r3', 0, R3V.length - 1, 1, [[0, '10 k'], [2, '68 k'], [4, '330 kΩ']], 'R_{3}', 'încarcă și descarcă condensatorul');
+  bind('c', 0, CV.length - 1, 1, [[0, '100 n'], [3, '1 µ'], [6, '10 µF']], 'C_{M}', 'condensatorul de memorie');
+  bind('r2', 0, R2V.length - 1, 1, [[0, '47 k'], [2, '220 k'], [5, '2.2 MΩ']], 'R_{2}', 'reacția: din colectorul lui Q_2 în baza lui Q_1');
+  bind('beta', 40, 400, 10, [[40, '40'], [100, '100'], [200, '200'], [400, '400']], 'β', 'factorul de amplificare în curent');
+  bind('r1', 0, R1V.length - 1, 1, [[0, '2.2 k'], [2, '10 k'], [4, '47 kΩ']], 'R_{1}', 'sarcina lui Q_1; dă curentul de bază al lui Q_2');
+  bind('r4', 0, R4V.length - 1, 1, [[0, '100 k'], [2, '510 k'], [3, '1 MΩ']], 'R_{4}', 'ține blocat Q_1 când nu primește curent');
+  bind('il', 0, ILV.length - 1, 1, [[0, '20'], [1, '50'], [2, '100'], [4, '300 mA']], 'I_{L}', 'curentul lămpii la 12 V');
+  bind('vcc', 10, 15, 0.5, [[10, '10'], [12, '12'], [15, '15 V']], 'V_{CC}', 'tensiunea de alimentare');
+  $('#chips').innerHTML = SCEN.map((s, i) => `<button class="btn" type="button" data-i="${i}">${Hm(s[0])}</button>`).join('');
+  $('#chips').querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { Object.assign(S, DEF, SCEN[+b.dataset.i][1]); update(true); }));
+  $('#acts').innerHTML = ACTS.map((s, i) => `<button class="btn" type="button" data-i="${i}">${Hm(s[0])}</button>`).join('');
+  $('#acts').querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => ACTS[+b.dataset.i][1]()));
+  $('#ltype').querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { S.led = +b.getAttribute('data-v'); update(); }));
+  $('#bRun').addEventListener('click', () => { S.run = !S.run; syncRun(); });
+  $('#bReset').addEventListener('click', () => { reset(); });
+  // butonul: apăsat cât timp este ținut
+  const down = ev => { if (ev) ev.preventDefault(); EV = []; held = true; if (!S.run) { S.run = true; syncRun(); } setK(true); };
+  const up = () => { if (!held) return; held = false; if (sim.t - pressT < 0.06) EV = [{ t: pressT + 0.06, k: false }]; else setK(false); };
+  [$('#bPress'), $('#khit')].forEach(el => {
+    el.addEventListener('pointerdown', ev => { try { el.setPointerCapture(ev.pointerId); } catch (e) { /* fără captură */ } down(ev); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => el.addEventListener(n, up));
+  });
+  $('#bPress').addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) down(e); });
+  $('#bPress').addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') up(); });
+  document.addEventListener('keydown', e => {
+    const tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'BUTTON') return;
+    if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); if (!e.repeat) down(); }
+    else if (e.key === 'p' || e.key === 'P') { S.run = !S.run; syncRun(); }
+  });
+  document.addEventListener('keyup', e => { if (e.key === ' ' || e.code === 'Space') up(); });
+  window.addEventListener('blur', up);
+}
+function syncRun() { $('#bRun').textContent = S.run ? 'Pauză' : 'Continuă'; $('#sch').classList.toggle('paused', !S.run); last = null; }
+
+/* ---------- simularea ---------- */
+function record(t, x, k) {
+  const n = ST.length;
+  if (n && t - ST[n - 1] < 0.003 && Math.abs(x[0] - SB[n - 1]) < 0.02 && Math.abs(x[1] - SX[n - 1]) < 0.02 && Math.abs(x[2] - SY[n - 1]) < 0.15 && Math.abs(x[3] - SM[n - 1]) < 0.01 && k === SK[n - 1]) return;
+  ST.push(t); SK.push(k); SB.push(x[0]); SX.push(x[1]); SY.push(x[2]); SM.push(x[3]); SL.push(sim.il(sim.P.VCC - x[2])[0]);
+  if (ST.length > 40000 || (ST.length > 400 && ST[200] < t - WIN - 1)) { const cut = Math.min(200, ST.length - 2); [ST, SK, SB, SX, SY, SM, SL].forEach(a => a.splice(0, cut)); }
+}
+function clearScope() { [ST, SK, SB, SX, SY, SM, SL].forEach(a => { a.length = 0; }); }
+function setK(k) {
+  if (!sim || sim.k === k) return;
+  record(sim.t, sim.x, sim.k); sim.press(k); if (k) pressT = sim.t; ST.push(sim.t); SK.push(k); SB.push(sim.x[0]); SX.push(sim.x[1]); SY.push(sim.x[2]); SM.push(sim.x[3]); SL.push(SL[SL.length - 1] || 0);
+  $('#bPress').classList.toggle('down', k); $('#kb').classList.toggle('down', k); $('#kbar').setAttribute('transform', k ? 'translate(6,0)' : '');
+}
+function stepSim(dt) {
+  let rem = dt;
+  while (EV.length && EV[0].t <= sim.t + rem) { const e = EV.shift(), d = Math.max(0, e.t - sim.t); if (d > 0) sim.advance(d, record); rem -= d; setK(e.k); }
+  if (rem > 0) sim.advance(rem, record);
+  const on = sim.lampOn(); if (lastLamp !== null && on !== lastLamp) toggles++; lastLamp = on;
+}
+function reset() { EV = []; held = false; clearScope(); sim = new Circuit(params()); sim.x = (A.offOK ? A.off : A.on).slice(); sim.t = 0; setK(false); $('#bPress').classList.remove('down'); $('#kb').classList.remove('down'); $('#kbar').setAttribute('transform', ''); toggles = 0; lastLamp = null; wouldAt = -1; record(0, sim.x, false); }
+
+/* ---------- schema ---------- */
+const sub = (a, b) => `${a}<tspan font-size="10" dy="3">${b}</tspan><tspan dy="-3"></tspan>`;
+const E = {};
+const ZV = 'l 0,4 l -9,4 l 18,8 l -18,8 l 18,8 l -18,8 l 9,4 l 0,4', ZH = 'l 6,0 l 5,-9 l 10,18 l 10,-18 l 10,18 l 10,-18 l 10,18 l 10,-18 l 5,9 l 4,0';
+const gnd = (x, y) => `M ${x - 16},${y} L ${x + 16},${y} M ${x - 10},${y + 6} L ${x + 10},${y + 6} M ${x - 4},${y + 12} L ${x + 4},${y + 12}`;
+function drawSchematic() {
+  let s = '';
+  s += `<circle class="glow" id="glow" cx="460" cy="72" r="34"/>`;
+  // alimentarea, R1 și lampa
+  s += `<path class="w" d="M 250,28 L 460,28 M 280,28 L 280,44 M 280,44 ${ZV} M 280,92 L 280,166 M 460,28 L 460,56 M 460,88 L 460,166"/><circle class="oc" cx="246" cy="28" r="4"/>`;
+  s += `<circle class="w lampc" id="lampc" cx="460" cy="72" r="16"/><path class="w" d="M 448.7,60.7 L 471.3,83.3 M 471.3,60.7 L 448.7,83.3"/>`;
+  s += `<text x="236" y="25" text-anchor="end">${sub('V', 'CC')}</text><text class="val" id="vccv" x="236" y="41" text-anchor="end"></text>`;
+  s += `<text x="264" y="64" text-anchor="end">${sub('R', '1')}</text><text class="val" id="r1v" x="264" y="80" text-anchor="end"></text>`;
+  s += `<text class="nm" x="484" y="66">L</text><text class="val curt" id="ilv" x="484" y="82"></text>`;
+  // Q1
+  s += `<g class="dio" id="q1" data-st="eq"><path class="w" d="M 236,190 L 254,190 M 254,170 L 254,210 M 254,181 L 280,166 M 254,199 L 280,214 L 280,250"/><path class="f" d="M 280,214 L 268.2,212.5 L 272.8,204.5 Z"/><text class="nm" x="292" y="186">${sub('Q', '1')}</text><text id="q1s" x="292" y="202" style="font-size:12px"></text></g>`;
+  // Q2
+  s += `<g class="dio" id="q2" data-st="eq"><path class="w" d="M 416,190 L 434,190 M 434,170 L 434,210 M 434,181 L 460,166 M 434,199 L 460,214 L 460,250"/><path class="f" d="M 460,214 L 448.2,212.5 L 452.8,204.5 Z"/><text class="nm" x="472" y="186">${sub('Q', '2')}</text><text id="q2s" x="472" y="202" style="font-size:12px"></text></g>`;
+  s += `<path class="w" d="${gnd(280, 250)} ${gnd(460, 250)} ${gnd(70, 214)} ${gnd(170, 264)}"/>`;
+  // nodul X spre baza lui Q2; R3, condensatorul, butonul
+  s += `<path class="w" d="M 280,118 L 380,118 L 380,190 L 416,190 M 280,118 L 230,118 M 150,118 ${ZH} M 150,118 L 70,118 L 70,158 M 54,158 L 86,158 M 54,166 L 86,166 M 70,166 L 70,214 M 130,118 L 130,142 M 130,174 L 130,190 L 236,190"/>`;
+  s += `<text x="190" y="100" text-anchor="middle">${sub('R', '3')}</text><text class="val" id="r3v" x="190" y="143" text-anchor="middle"></text>`;
+  s += `<text x="44" y="158" text-anchor="end">${sub('C', 'M')}</text><text class="val" id="cv2" x="44" y="174" text-anchor="end"></text><text x="50" y="151" text-anchor="end" style="font-size:12px">+</text>`;
+  s += `<text class="vol" x="98" y="88" text-anchor="middle">${sub('v', 'CM')}</text><text class="val vol" id="vmv" x="98" y="104" text-anchor="middle"></text>`;
+  s += `<g class="kb" id="kb"><circle class="oc" cx="130" cy="145" r="3.2"/><circle class="oc" cx="130" cy="171" r="3.2"/><g id="kbar"><path class="w" d="M 121,141 L 121,175 M 121,158 L 106,158 M 106,150 L 106,166"/></g><text class="nm" x="101" y="144" text-anchor="end">K</text></g>`;
+  // R4 și reacția prin R2
+  s += `<path class="w" d="M 170,190 L 170,204 M 170,204 ${ZV} M 170,252 L 170,264 M 460,118 L 524,118 L 524,316 L 390,316 M 310,316 ${ZH} M 310,316 L 130,316 L 130,190"/>`;
+  s += `<text x="186" y="226">${sub('R', '4')}</text><text class="val" id="r4v" x="186" y="242"></text>`;
+  s += `<text x="350" y="298" text-anchor="middle">${sub('R', '2')}</text><text class="val" id="r2v" x="350" y="341" text-anchor="middle"></text>`;
+  s += `<circle class="dot" cx="280" cy="28" r="3"/><circle class="dot" cx="280" cy="118" r="3"/><circle class="dot" cx="460" cy="118" r="3"/><circle class="dot" cx="130" cy="118" r="3"/><circle class="dot" cx="130" cy="190" r="3"/><circle class="dot" cx="170" cy="190" r="3"/>`;
+  // curenții (animații)
+  const fl = (id, d, thin) => `<path class="flow${thin ? ' thin' : ''}" id="${id}" style="display:none" d="${d}"/>`;
+  s += fl('fL', 'M 250,28 L 460,28 L 460,166 L 434,181 M 434,199 L 460,214 L 460,250') + fl('fR1', 'M 250,28 L 280,28 L 280,118', 1) + fl('fQ1', 'M 280,118 L 280,166 L 254,181 M 254,199 L 280,214 L 280,250', 1) + fl('fB2', 'M 280,118 L 380,118 L 380,190 L 434,190', 1);
+  s += fl('fR2', 'M 460,118 L 524,118 L 524,316 L 130,316 L 130,190 L 254,190', 1) + fl('fC1', 'M 280,118 L 70,118 L 70,158', 1) + fl('fC2', 'M 70,158 L 70,118 L 280,118', 1) + fl('fK1', 'M 70,158 L 70,118 L 130,118 L 130,190 L 254,190', 1) + fl('fK2', 'M 130,190 L 130,118 L 70,118 L 70,158', 1);
+  // tensiunile din noduri (față de masă)
+  s += `<text class="vol" x="208" y="160" text-anchor="middle">${sub('v', 'BE1')}</text><text class="val vol" id="vbv" x="208" y="176" text-anchor="middle"></text>`;
+  s += `<text class="vol" x="340" y="96" text-anchor="middle">${sub('v', 'CE1')} = ${sub('v', 'BE2')}</text><text class="val vol" id="vxv" x="340" y="112" text-anchor="middle"></text>`;
+  s += `<text class="vol" x="472" y="138">${sub('v', 'CE2')}</text><text class="val vol" id="vyv" x="472" y="154"></text>`;
+  s += `<rect class="hit" id="khit" x="92" y="130" width="52" height="54"><title>Butonul K</title></rect>`;
+  $('#sch').innerHTML = s;
+  ['glow', 'lampc', 'vccv', 'r1v', 'ilv', 'q1', 'q1s', 'q2', 'q2s', 'r3v', 'cv2', 'vmv', 'kb', 'kbar', 'r4v', 'r2v', 'vbv', 'vxv', 'vyv', 'fL', 'fR1', 'fQ1', 'fB2', 'fR2', 'fC1', 'fC2', 'fK1', 'fK2'].forEach(k => { E[k] = $('#' + k); });
+}
+
+/* ---------- desenarea pe canvas ---------- */
+function colors() {
+  const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+  COL = { ink: g('--ink'), ink2: g('--ink-2'), muted: g('--muted'), axis: g('--axis'), grid: g('--grid'), bg: g('--plot-bg'), volt: g('--volt'), amp: g('--amp'), rule: g('--rule-2'), q1: g('--q1'), q1T: g('--q1-tint'), q1I: g('--q1-ink'), fwT: g('--fw-tint'), led: g('--led') };
+}
+function prep(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2.5), W = Math.max(200, r.width), H = Math.max(120, r.height);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); c.lineJoin = 'round'; c.lineCap = 'round';
+  return { c, W, H };
+}
+const FONT = '"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+function txt(c, parts, x, y, o) {
+  o = o || {}; const size = o.size || 12.5, wgt = o.weight || 500; let w = 0; const ws = [];
+  parts.forEach(p => { c.font = `${wgt} ${p[1] ? size * 0.74 : size}px ${FONT}`; const m = c.measureText(p[0]).width; ws.push(m); w += m; });
+  let xx = o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x; c.fillStyle = o.color || COL.ink; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  parts.forEach((p, k) => { c.font = `${wgt} ${p[1] ? size * 0.74 : size}px ${FONT}`; c.fillText(p[0], xx, y + (p[1] === 's' ? size * 0.26 : p[1] === 'u' ? -size * 0.42 : 0)); xx += ws[k]; });
+  return w;
+}
+const P = s => { const out = []; s.split(/(_\{[^}]*\}|\^\{[^}]*\})/).forEach(q => { if (!q) return; if (q[0] === '_' && q[1] === '{') out.push([q.slice(2, -1), 's']); else if (q[0] === '^' && q[1] === '{') out.push([q.slice(2, -1), 'u']); else out.push([q, '']); }); return out; };
+
+function drawScope() {
+  const cv = $('#cv'), { c, W, H } = prep(cv), small = W < 520, L = small ? 56 : 74, R = 12, T = 8, B = 28;
+  const t1 = Math.max(sim.t, WIN * 0.999), t0 = t1 - WIN, X = t => L + (t - t0) / WIN * (W - L - R), ph = H - T - B, gap = small ? 8 : 10;
+  const fr = [0.1, 0.27, 0.21, 0.21, 0.21], hs = fr.map(f => f * (ph - 4 * gap)), tops = []; let yy = T; hs.forEach(h => { tops.push(yy); yy += h + gap; });
+  const n = ST.length; let i0 = 0; while (i0 < n - 1 && ST[i0 + 1] < t0) i0++;
+  const VCC = sim.P.VCC, ILn = Math.max(sim.ILnom, 1e-6); let vmx = 0.8, imx = ILn;
+  for (let k = i0; k < n; k++) { if (SM[k] > vmx) vmx = SM[k]; if (SB[k] > vmx) vmx = SB[k]; if (SX[k] > vmx) vmx = SX[k]; if (SL[k] > imx) imx = SL[k]; }
+  const rng = (lo, hi, a, b) => { const sp = Math.max(hi - lo, 1e-12); return [lo - a * sp, hi + b * sp]; };
+  const ranges = [[-0.35, 1.9], rng(0, vmx, 0.1, 0.36), rng(0, vmx, 0.12, 0.42), rng(0, VCC, 0.1, 0.42), rng(0, imx, 0.1, 0.42)];
+  const Y = (p, v) => tops[p] + hs[p] * (1 - (v - ranges[p][0]) / (ranges[p][1] - ranges[p][0]));
+  // benzile în care butonul este apăsat
+  c.fillStyle = COL.q1T;
+  for (let k = i0; k < n; k++) if (SK[k]) { const a = Math.max(ST[k], t0), z = k + 1 < n ? ST[k + 1] : sim.t; if (z > a) c.fillRect(X(a), T, Math.max(0.6, X(z) - X(a)), ph); }
+  const levels = [
+    [],
+    [[A.on[3], volt(A.on[3])], [A.off[3], volt(A.off[3])], [0, '0']],
+    [[A.on[1], volt(A.on[1])], [A.off[1], volt(A.off[1])], [0, '0']],
+    [[VCC, fmt(VCC, 1) + ' V'], [A.off[2], volt(A.off[2])], [0, '0']],
+    [[ILn, two(fmtI(ILn))], [0, '0']],
+  ];
+  const data = [null, SM, SX, SY, SL], col = [COL.q1I, COL.volt, COL.volt, COL.volt, COL.amp], names = ['K', 'v_{CM}(t)', 'v_{CE1}(t) = v_{BE2}(t)', 'v_{CE2}(t)', 'i_{L}(t)'];
+  for (let p = 0; p < 5; p++) {
+    c.strokeStyle = COL.rule; c.lineWidth = 1; c.strokeRect(L + 0.5, tops[p] + 0.5, W - L - R - 1, hs[p] - 1);
+    let lastY = -99;
+    levels[p].slice().sort((a, b) => b[0] - a[0]).forEach(l => {
+      const y = Y(p, l[0]); if (y < tops[p] + 2 || y > tops[p] + hs[p] - 2) return;
+      c.strokeStyle = l[0] === 0 ? COL.axis : COL.grid; c.lineWidth = l[0] === 0 ? 0.8 : 1; c.setLineDash(l[0] === 0 ? [] : [4, 4]); c.beginPath(); c.moveTo(L, y); c.lineTo(W - R, y); c.stroke(); c.setLineDash([]);
+      if (y - lastY >= 11.5) { txt(c, [[l[1], '']], L - 6, y + 4, { align: 'right', size: small ? 10 : 11.5, color: COL.ink2, weight: 400 }); lastY = y; }
+    });
+    c.save(); c.beginPath(); c.rect(L, tops[p], W - L - R, hs[p]); c.clip();
+    const line = (arr, color, w) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); for (let k = i0; k < n; k++) { const x = X(ST[k]), y = Y(p, arr[k]); if (k === i0) c.moveTo(x, y); else c.lineTo(x, y); } if (n) c.lineTo(X(sim.t), Y(p, arr[n - 1])); c.stroke(); };
+    if (p === 0) { c.strokeStyle = col[0]; c.lineWidth = 2; c.beginPath(); for (let k = i0; k < n; k++) { const x = X(ST[k]), y = Y(0, SK[k] ? 1 : 0); if (k === i0) c.moveTo(x, y); else { c.lineTo(x, Y(0, SK[k - 1] ? 1 : 0)); c.lineTo(x, y); } } if (n) c.lineTo(X(sim.t), Y(0, SK[n - 1] ? 1 : 0)); c.stroke(); }
+    else { if (p === 1) line(SB, COL.ink2, 1.3); line(data[p], col[p], 2); }
+    c.restore();
+    let w = txt(c, P(names[p]), L + 7, tops[p] + 15, { size: 13, weight: 600, color: col[p] });
+    if (p === 1) txt(c, P('v_{BE1}(t)'), L + 7 + w + 14, tops[p] + 15, { size: 13, weight: 600, color: COL.ink2 });
+    if (p === 0) { txt(c, [['apăsat', '']], L - 6, Y(0, 1) + 4, { align: 'right', size: small ? 10 : 11.5, color: COL.ink2, weight: 400 }); txt(c, [['liber', '']], L - 6, Y(0, 0) + 4, { align: 'right', size: small ? 10 : 11.5, color: COL.ink2, weight: 400 }); }
+  }
+  // axa timpului
+  const yT = H - 8, step = small ? 2 : 1;
+  for (let k = Math.ceil(t0 / step); k * step <= t1 + 1e-9; k++) { if (k < 0) continue; const x = X(k * step); c.strokeStyle = COL.axis; c.lineWidth = 0.8; c.beginPath(); c.moveTo(x, T + ph); c.lineTo(x, T + ph + 4); c.stroke(); txt(c, [[String(k * step), '']], x, yT, { align: 'center', size: 11, color: COL.ink2, weight: 400 }); }
+  txt(c, [['t (s)', '']], L - 8, yT, { align: 'right', size: 11, color: COL.muted, weight: 400 });
+  // momentul curent
+  const xc = X(sim.t); c.strokeStyle = COL.muted; c.lineWidth = 1; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(xc, T); c.lineTo(xc, T + ph); c.stroke(); c.setLineDash([]);
+}
+
+/* ---------- actualizarea ---------- */
+function update(resetState) {
+  const Pn = params(); A = analyse(Pn);
+  const old = sim; sim = new Circuit(Pn);
+  if (old && !resetState) { sim.x = old.x.slice(); sim.t = old.t; sim.k = old.k; sim.x[2] = Math.min(sim.x[2], Pn.VCC); } else { sim = null; sim = new Circuit(Pn); reset(); }
+  wouldAt = -1;
+  const v = { r1: fmtR(R1V[S.r1]), r2: fmtR(R2V[S.r2]), r3: fmtR(R3V[S.r3]), r4: fmtR(R4V[S.r4]), c: fmtC(CV[S.c]), beta: [String(S.beta), ''], il: fmtI(ILV[S.il]), vcc: [fmt(S.vcc, 1), 'V'] };
+  Object.keys(UI).forEach(q => { UI[q].inp.value = S[q]; UI[q].out.innerHTML = `${v[q][0]}<small>${v[q][1]}</small>`; UI[q].inp.setAttribute('aria-valuetext', v[q].join(' ')); });
+  $('#ltype').querySelectorAll('.btn').forEach(b => b.setAttribute('aria-pressed', +b.getAttribute('data-v') === S.led ? 'true' : 'false'));
+  E.r1v.textContent = two(v.r1); E.r2v.textContent = two(v.r2); E.r3v.textContent = two(v.r3); E.r4v.textContent = two(v.r4); E.cv2.textContent = two(v.c); E.vccv.textContent = '= ' + fmt(S.vcc, 1) + ' V';
+  // condițiile de funcționare, calculate de mână
+  const meter = N => clamp(100 * Math.log10(Math.max(N, 0.1) * 10) / 3, 2, 100).toFixed(1), stOf = N => N >= 1.5 ? 'fw' : N >= 1 ? 'am' : 'rv';
+  const row = (title, cond, vals, N) => `<div class="row" data-st="${stOf(N)}"><b>${Hm(title)}</b><span class="val">${Hm(vals)}</span><span>${Hm(cond)}</span><span class="val">${N > 0 ? p3(N) : '< 0'}</span><div class="meter"><i style="width:${meter(N)}%"></i></div></div>`;
+  $('#lim').innerHTML =
+    row('Lampa aprinsă: Q_{2} saturat', 'β·I_{B2}/I_{L}, cu I_{B2} = (V_{CC} − U_{D})/R_{1}', two(fmtI(Pn.beta * A.IB2)) + (A.N2 >= 1 ? ' > ' : ' < ') + two(fmtI(A.IL)), A.N2) +
+    row('Lampa stinsă: Q_{1} saturat', 'β·I_{B1}/I_{C1}, cu I_{B1} adus de R_{2}', two(fmtI(Pn.beta * A.IB1)) + (A.N1 >= 1 ? ' > ' : ' < ') + two(fmtI(A.IC1)), A.N1) +
+    row('La fel, cu butonul ținut apăsat', 'din I_{B1} se scade curentul luat de R_{3}', two(fmtI(Pn.beta * A.IB1h)) + (A.N1h >= 1 ? ' > ' : ' < ') + two(fmtI(A.IC1)), A.N1h);
+  const g = (b, f) => `<div class="g"><b>${Hm(b)}</b><div class="f">${Hm(f)}</div></div>`; let h = '';
+  h += g('Memoria (valori simulate)', 'v_{CM} = ' + volt(A.on[3]) + ' cu lampa aprinsă și ' + volt(A.off[3]) + ' cu lampa stinsă');
+  h += g('Constanta de timp a memoriei', 'R_{3}·C_{M} = ' + two(fmtT(A.tau)));
+  h += g('Curentul de bază al lui Q_{2}, cu lampa aprinsă', 'I_{B2} = (V_{CC} − U_{D})/R_{1} = ' + two(fmtI(A.IB2)));
+  h += g('Colectorul lui Q_{2}, cu lampa stinsă', 'V_{CE2} = ' + volt(A.VY) + (Pn.led ? ': curentul prin R_{2} trece prin LED-uri, care păstrează aproape toată tensiunea lor de prag' : ', practic V_{CC}'));
+  h += g('Curentul de bază al lui Q_{1}, cu lampa stinsă', 'I_{B1} = (V_{CE2} − U_{D})/R_{2} − U_{D}/R_{4} = ' + two(fmtI(A.IB1)));
+  h += g('Baza lui Q_{1} cu butonul ținut apăsat și lampa aprinsă', 'v_{BE1} ≈ ' + volt(A.VMh) + ', din divizorul R_{3}, R_{4}, R_{2}');
+  $('#calc').innerHTML = h;
+  let note;
+  if (!A.offOK) note = 'Starea cu lampa stinsă nu se mai păstrează: curentul adus de R_{2} în baza lui Q_{1} este prea mic pentru saturație, așa că bucla revine singură în starea cu lampa aprinsă. Circuitul nu mai este bistabil.';
+  else if (!A.onOK) note = 'Starea cu lampa aprinsă nu se mai păstrează: curentul de bază al lui Q_{2} este prea mic pentru curentul lămpii, Q_{2} rămâne în RAN, iar tensiunea din colectorul lui îl deschide pe Q_{1}. R_{1} trebuie micșorat sau ales un tranzistor cu β mai mare.';
+  else if (A.N2 < 1) note = 'Q_{2} este la limita saturației: lampa se aprinde, dar v_{CE2} crește și, odată cu ea, puterea disipată de tranzistor. R_{1} trebuie micșorat sau ales un tranzistor cu β mai mare.';
+  else if (A.N1h < 1) note = 'Cu lampa stinsă și butonul ținut apăsat, R_{3} ia o parte din curentul de bază al lui Q_{1}, care poate ieși din saturație. Încercați o apăsare lungă și urmăriți v_{CE1}.';
+  else if (Pn.led) note = 'Cu lampa stinsă, curentul de menținere al lui Q_{1} trece prin lampă și prin R_{2}. La o lampă cu LED-uri, el este limitat de tensiunea de prag a LED-urilor; comparați cu lampa rezistivă.';
+  else note = 'Cu o lampă rezistivă, colectorul lui Q_{2} urcă practic la V_{CC} când lampa este stinsă, iar Q_{1} primește un curent de bază mult mai mare decât are nevoie.';
+  $('#note').innerHTML = Hm(note);
+  $('#pnote').innerHTML = Hm('Benzile colorate arată cât timp este apăsat butonul. Bascularea are loc chiar la începutul apăsării; în restul timpului, condensatorul se aliniază la noua stare. După eliberare, C_{M} are nevoie de câteva constante de timp R_{3}·C_{M} ca să memoreze starea opusă. Pentru stingere, v_{CM} trebuie să ajungă aproape de tensiunea din baza lui Q_{2}; de aceea, o a doua apăsare făcută prea repede după aprindere nu mai comută.');
+  syncRun(); frame();
+}
+function frame() {
+  const x = sim.x, i = sim.currents(x), on = sim.lampOn(), Pn = sim.P, ILn = Math.max(sim.ILnom, 1e-6), br = clamp(i.iL / ILn, 0, 1.15);
+  E.vbv.textContent = volt(x[0]); E.vxv.textContent = volt(x[1]); E.vyv.textContent = volt(x[2]); E.vmv.textContent = volt(x[3]); E.ilv.textContent = cur(i.iL, ILn);
+  E.glow.style.opacity = (0.62 * Math.min(br, 1)).toFixed(3); E.lampc.style.fill = br > 0.04 ? COL.led : ''; E.lampc.style.fillOpacity = br > 0.04 ? clamp(0.25 + 0.75 * br, 0, 1).toFixed(2) : '';
+  const reg = (vbe, vbc, ic, ref) => vbe > 0.45 && ic > 0.02 * ref ? (vbc > 0.4 ? ['fw', 'saturat'] : ['am', 'în RAN']) : ['eq', 'blocat'];
+  const r1 = reg(x[0], x[0] - x[1], i.iC1, A.IC1), r2 = reg(x[1], x[1] - x[2], i.iC2, ILn);
+  E.q1.setAttribute('data-st', r1[0]); E.q1s.textContent = r1[1]; E.q2.setAttribute('data-st', r2[0]); E.q2s.textContent = r2[1];
+  const show = (el, c) => { el.style.display = c ? '' : 'none'; };
+  show(E.fL, i.iL > 0.03 * ILn); show(E.fR1, i.iR1 > 2e-5); show(E.fQ1, i.iC1 > 0.3 * Math.max(i.iR1, 1e-9) && i.iC1 > 2e-5); show(E.fB2, i.iB2 > 0.3 * Math.max(i.iR1, 1e-9) && i.iB2 > 2e-5);
+  show(E.fR2, i.iR2 > 3e-6); show(E.fC1, i.iR3 > 4e-7); show(E.fC2, i.iR3 < -4e-7); show(E.fK1, sim.k && i.iK > 1e-6); show(E.fK2, sim.k && i.iK < -1e-6);
+  // ce ar face o apăsare acum (recalculat de câteva ori pe secundă)
+  if (!sim.k && (wouldAt < 0 || Math.abs(sim.t - wouldAt) > 0.12)) { would = A.bistable && wouldToggle(sim, 0.08); wouldAt = sim.t; }
+  let st, name, desc;
+  if (!A.bistable) { st = 'rv'; name = 'Circuitul nu mai are două stări stabile'; desc = !A.offOK ? 'Cu lampa stinsă, Q_{1} nu mai poate fi ținut în saturație de curentul adus de R_{2}: oricâte apăsări ați face, lampa revine la starea aprinsă.' : 'Q_{2} nu ajunge la saturație, iar v_{CE2} rămâne destul de mare pentru ca, prin R_{2}, să îl deschidă pe Q_{1}: lampa se aprinde doar pentru scurt timp după apăsare, apoi se stinge singură.'; }
+  else if (sim.k && on) { st = 'q1'; name = 'Butonul este apăsat, lampa este aprinsă'; desc = 'Baza lui Q_{1} este legată la C_{M}: v_{BE1} = v_{CM} = ' + volt(x[3]) + ', prea puțin pentru ca Q_{1} să conducă. Starea se păstrează oricât ar fi ținut butonul.'; }
+  else if (sim.k) { st = 'q1'; name = 'Butonul este apăsat, lampa este stinsă'; desc = 'Q_{1} este ținut în conducție de curentul adus de R_{2} din colectorul lui Q_{2} (reacția pozitivă). C_{M} s-a aliniat la v_{BE1} = ' + volt(x[0]) + ' și nu mai schimbă starea.'; }
+  else if (on) { st = would ? 'fw' : 'am'; name = 'Lampa este aprinsă: Q_{1} blocat, Q_{2} saturat'; desc = would ? 'C_{M} s-a încărcat prin R_{3} la v_{CM} = ' + volt(x[3]) + ', tensiunea din baza lui Q_{2}. La următoarea apăsare, această tensiune ajunge în baza lui Q_{1} și îl deschide: lampa se stinge.' : 'C_{M} încă se încarcă prin R_{3} (v_{CM} = ' + volt(x[3]) + '). O apăsare făcută acum nu ar stinge lampa: tensiunea nu ajunge pentru a-l deschide pe Q_{1}.'; }
+  else { st = would ? 'eq' : 'am'; name = 'Lampa este stinsă: Q_{1} saturat, Q_{2} blocat'; desc = would ? 'C_{M} s-a descărcat prin R_{3} la v_{CM} = ' + volt(x[3]) + ', tensiunea din colectorul lui Q_{1}. La următoarea apăsare, el trage baza lui Q_{1} la această tensiune și îl blochează: lampa se aprinde.' : 'C_{M} încă se descarcă prin R_{3} (v_{CM} = ' + volt(x[3]) + '). O apăsare făcută acum nu ar aprinde lampa.'; }
+  const key = st + name + desc; if (key !== frame.k) { frame.k = key; $('#status').setAttribute('data-st', st); $('#statusTxt').innerHTML = `<b>${Hm(name)}</b><span>${Hm(desc)}</span>`; }
+  const num = (k2, a, title) => `<div class="num" title="${title}"><span class="k">${Hm(k2)}</span><span class="v">${a[0]}</span><span class="u">${a[1]}</span></div>`;
+  const kk = num('v_{CM}', [fmt(x[3], 2), 'V'], 'Tensiunea de pe condensatorul de memorie') + num('i_{L}', cur(i.iL, ILn) === '≈ 0' ? ['≈ 0', ''] : fmtI(i.iL), 'Curentul lămpii') + num('R_{3}·C_{M}', fmtT(A.tau), 'Constanta de timp a memoriei') +
+    `<div class="num" title="Rezultatul unei apăsări scurte făcute în acest moment"><span class="k">o apăsare acum</span><span class="v would" style="font-size:17px">${sim.k ? '–' : would ? 'comută' : 'nu comută'}</span></div>` + num('comutări', [String(toggles), ''], 'Numărul de schimbări de stare ale lămpii');
+  if (kk !== frame.kk) { frame.kk = kk; $('#keys').innerHTML = kk; }
+  drawScope();
+}
+function tick(ts) {
+  if (S.run && sim) { if (last !== null) stepSim(Math.min(0.05, Math.max(0, (ts - last) / 1000))); last = ts; } else last = null;
+  if (sim) frame();
+  requestAnimationFrame(tick);
+}
+
+/* ---------- pornirea ---------- */
+function snapshot() { return { S: Object.assign({}, S), on: sim ? sim.lampOn() : false }; }
+function start(d) {
+  try { if (d && d.S) Object.keys(S).forEach(k => { if (k in d.S && typeof d.S[k] === typeof S[k]) S[k] = d.S[k]; }); } catch (e) { /* stare veche, ignorată */ }
+  colors(); drawSchematic(); buildControls(); update(true);
+  if (d && d.on && A.onOK) { sim.x = A.on.slice(); clearScope(); record(0, sim.x, false); }
+  if (window.matchMedia) { const mq = matchMedia('(prefers-color-scheme: dark)'), fn = () => { colors(); }; if (mq.addEventListener) mq.addEventListener('change', fn); else if (mq.addListener) mq.addListener(fn); }
+  requestAnimationFrame(tick);
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(snapshot);
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+})();
+</script>
+</body>
+</html>

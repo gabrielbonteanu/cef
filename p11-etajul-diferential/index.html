@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Etajul diferențial cu două tranzistoare</title>
+<meta name="claude:search" content="Aplicație interactivă în limba română pentru cursul Circuite electronice fundamentale: etajul diferențial cu două tranzistoare bipolare sau TEC-MOS. Cititorul aplică o tensiune diferențială și vede cum se împarte curentul de polarizare între cele două tranzistoare, caracteristicile statice de transfer, domeniul liniar, efectul rezistențelor de degenerare și tensiunea de decalaj; aplică o perturbație de mod comun peste semnalul util și vede rejecția ei la ieșirea diferențială; parcurge semicircuitele de mod diferențial și de mod comun, cu amplificările, rezistențele de intrare și raportul de rejecție a modului comun.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+  --page:#eceff3;--panel:#ffffff;--panel-2:#f4f6f8;--ink:#1a2130;--ink-2:#3a4354;--muted:#5b6577;--rule:#d7dce3;--rule-2:#bcc4cf;--focus:#3451c6;
+  --q1:#2f5bd3;--q1-tint:#e4ebfb;--q1-ink:#2143a8;--q2:#1f8b51;--q2-tint:#e0f2e7;--q2-ink:#146a3c;
+  --fw:#1f8b51;--fw-tint:#e0f2e7;--fw-ink:#146a3c;--rv:#cc3a31;--rv-tint:#fbe4e2;--rv-ink:#9f261f;--eq:#5b6577;--eq-tint:#eef1f5;--eq-ink:#3a4354;
+  --plot-bg:#ffffff;--axis:#283041;--grid:#e3e7ec;--wire:#212938;--led:#f2a516;--am:#a8650a;--am-tint:#fbefd6;--am-ink:#7d4a04;--volt:#2452c9;--amp:#c2362d;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --q1:#7d9bff;--q1-tint:#1c2542;--q1-ink:#b6c5ff;--q2:#3cc47c;--q2-tint:#18301f;--q2-ink:#86e3b0;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--grid:#262c37;--wire:#c8cfda;--led:#ffc24a;--am:#e6a43c;--am-tint:#33270f;--am-ink:#f3c57a;--volt:#86a6ff;--amp:#ff7a70;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --q1:#7d9bff;--q1-tint:#1c2542;--q1-ink:#b6c5ff;--q2:#3cc47c;--q2-tint:#18301f;--q2-ink:#86e3b0;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--grid:#262c37;--wire:#c8cfda;--led:#ffc24a;--am:#e6a43c;--am-tint:#33270f;--am-ink:#f3c57a;--volt:#86a6ff;--amp:#ff7a70;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.45 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+sub,sup{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.26em}sup{top:-.45em}
+.app{max-width:1720px;margin:0 auto;padding:14px clamp(10px,1.6vw,22px) 20px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 28px;margin-bottom:12px}
+h1{margin:0;font-size:clamp(22px,2.1vw,30px);line-height:1.12;font-weight:600;letter-spacing:-.012em}
+.lede{margin:5px 0 0;color:var(--muted);max-width:86ch}
+.params{margin:0;padding:6px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--panel);font-weight:500;color:var(--ink-2);white-space:nowrap}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(340px,430px);align-items:start}
+@media (min-width:1061px){.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}}
+.pane{background:var(--panel);border:1px solid var(--rule);border-radius:10px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px 6px}
+h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+h3{margin:0 0 7px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.anim,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tools{padding:8px 14px 12px}
+.tb{display:inline-flex;align-items:center;gap:6px;margin-left:8px}
+.tb output{min-width:6.2em;text-align:center;font-weight:600}
+.tb .lab{color:var(--muted);font-size:13.5px}
+.rate{margin:2px 14px 4px;font-size:13.5px;color:var(--muted)}
+.cv{position:relative}.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.stagecv{aspect-ratio:1.62/1;margin:0 6px}.stagecv.six{aspect-ratio:1.18/1}
+.schwrap{overflow-x:auto}
+.sch{display:block;width:min(100%,660px);min-width:470px;height:auto;margin:2px auto 0;padding:0 10px}
+.sch .w{stroke:var(--wire);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sch .f{fill:var(--wire);stroke:none}
+.sch text{fill:var(--ink);font:500 13px var(--font)}
+.sch .val{font-weight:600;font-size:12.5px;fill:var(--ink-2)}
+.sch .q .st{font-size:12px;font-weight:600;fill:var(--muted)}
+.sch .q.on .w{stroke:var(--qc);stroke-width:2.6}.sch .q.on .f{fill:var(--qc)}.sch .q.on .st,.sch .q.on .nm{fill:var(--qc)}
+.sch .flow{fill:none;stroke:var(--qc);stroke-linecap:round;stroke-dasharray:1.5 9.5;stroke-width:4.4;animation:flow .75s linear infinite}
+.sch .flow.thin{stroke-width:3.4}
+.sch.paused .flow{animation-play-state:paused}
+@keyframes flow{to{stroke-dashoffset:-11}}
+@media (prefers-reduced-motion:reduce){.sch .flow{animation:none}}
+.sch .gbox{fill:var(--panel-2);stroke:var(--rule-2);stroke-width:1}.sch .gfill{fill:var(--ink-2)}
+.sch .glow{fill:var(--led);opacity:0}.sch .ledtri{fill:var(--panel)}
+.sch .ar{stroke:var(--muted);stroke-width:1.2;fill:none;stroke-linecap:round}
+.btn{appearance:none;font:inherit;font-size:13.5px;font-weight:500;line-height:1.2;color:var(--ink);background:var(--panel);border:1px solid var(--rule-2);border-radius:6px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--panel-2)}
+.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+.side{display:flex;flex-direction:column}
+.side>*{padding:10px 16px;border-top:1px solid var(--rule)}
+.side>:first-child{border-top:0}
+[data-st="q1"]{--st:var(--q1);--st-tint:var(--q1-tint);--st-ink:var(--q1-ink)}
+[data-st="q2"]{--st:var(--q2);--st-tint:var(--q2-tint);--st-ink:var(--q2-ink)}
+[data-st="fw"]{--st:var(--fw);--st-tint:var(--fw-tint);--st-ink:var(--fw-ink)}
+[data-st="rv"]{--st:var(--rv);--st-tint:var(--rv-tint);--st-ink:var(--rv-ink)}
+.status{display:flex;align-items:center;gap:10px;padding:11px 16px!important;font-weight:600;font-size:15px;line-height:1.3;color:var(--st-ink);background:var(--st-tint);border-radius:10px 10px 0 0;min-height:62px}
+.status i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--st)}
+.src-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.src-name{display:flex;flex-direction:column;margin-right:auto;line-height:1.2}
+.src-name b{font-size:17px;font-weight:600}.src-name span{font-size:12.5px;color:var(--muted)}
+.src-ctl{display:flex;align-items:center;gap:8px;margin-left:auto}
+.src-val{font-size:22px;font-weight:600;min-width:4.6em;text-align:right;letter-spacing:-.01em}
+.src-val small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+.src-val.sm{font-size:18px;min-width:4.4em}
+.step{width:32px;height:32px;padding:0;font-size:19px;display:inline-grid;place-items:center}
+.src+.src{margin-top:6px}
+.src[hidden]{display:none}
+.linkrow{display:flex;justify-content:flex-end;margin:0 0 6px}
+.slider{position:relative;padding:8px 0 20px}
+.ticks{position:absolute;left:0;right:0;bottom:0;height:16px;font-size:11.5px;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:12px;border-radius:6px;background:var(--rule-2);margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;background:transparent;border-radius:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:-5px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+input[type=range]::-moz-range-track{height:12px;background:transparent;border:0}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:2px 22px}
+.num{display:flex;align-items:baseline;gap:6px}
+.num .k{font-size:15px;font-weight:600;color:var(--ink-2)}.num .v{font-size:26px;font-weight:600;letter-spacing:-.01em}.num .u{font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips .btn{border-radius:999px;padding:5px 12px}
+.calc{display:grid;gap:7px;font-size:14px}
+.calc .g b{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:1px}
+.calc .f{color:var(--ink)}
+.note{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
+.lim{display:grid;gap:8px;font-size:14px}
+.lim .row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.lim .row b{font-weight:600}.lim .row span{color:var(--muted)}
+.lim .val{font-weight:600;color:var(--st-ink)}
+.meter{grid-column:1/-1;height:8px;border-radius:4px;background:var(--panel-2);border:1px solid var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--st);border-radius:3px}
+.foot{margin-top:12px;color:var(--muted);font-size:13px;display:grid;gap:4px;max-width:125ch}
+.foot p{margin:0}
+kbd{font:inherit;font-size:12px;border:1px solid var(--rule-2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel)}
+@media (max-width:1060px){.grid{grid-template-columns:minmax(0,1fr)}.stagecv{aspect-ratio:1.35/1}.stagecv.six{aspect-ratio:1/1}}
+@media (max-width:560px){.sch text{font-size:15px}.sch .val{font-size:14px}.sch .q .st{font-size:13.5px}.sch{padding:0 4px}.stagecv{aspect-ratio:.9/1;margin:0}.stagecv.six{aspect-ratio:.68/1}.params{white-space:normal}.tb{margin-left:0}}
+
+[data-st="am"]{--st:var(--am);--st-tint:var(--am-tint);--st-ink:var(--am-ink)}
+[data-st="eq"]{--st:var(--eq);--st-tint:var(--eq-tint);--st-ink:var(--eq-ink)}
+.status{align-items:flex-start;min-height:96px}.status i{margin-top:4px}.status b{display:block;font-size:15.5px}.status span span{display:block;font-weight:400;font-size:14px;color:var(--ink-2);margin-top:2px}
+.seg{display:inline-flex;flex-wrap:wrap}.seg .btn{border-radius:0;margin-left:-1px}.seg .btn:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg .btn:last-child{border-radius:0 6px 6px 0}
+.rowsel{display:grid;gap:8px}.rowsel>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.rowsel .lab{font-size:13.5px;color:var(--muted);min-width:5.2em}
+.stagecv{aspect-ratio:1.08/1}.profcv{aspect-ratio:2.5/1;margin:0 6px}
+.sch{min-width:330px;width:min(100%,540px)}
+.sch .dio .w{stroke:var(--st);stroke-width:2.4}.sch .dio .f{fill:var(--st)}.sch .dio text{fill:var(--st-ink)}
+.sch .ca .w{stroke:var(--wire)}.sch .ca[hidden]{display:none}
+.sch .flow.c{--qc:var(--amp)}
+.side>*{flex-shrink:0}
+.nw{display:none}
+@media (max-width:560px){.wd{display:none}.nw{display:inline}}
+.sch .flow{--qc:var(--amp)}
+.sch .cur{fill:var(--amp)}.sch .curt{fill:var(--amp)}.sch .vol{fill:var(--volt)}.sch .ar.v{stroke:var(--volt)}
+.keys .num .v{font-size:22px}.keys{gap:2px 18px}
+.pnote{margin:2px 14px 10px;font-size:13.5px;color:var(--ink-2);min-height:2.6em}
+.calc .f sub{font-size:.74em}
+@media (max-width:1060px){.profcv{aspect-ratio:1.9/1}.stagecv{aspect-ratio:1/1}}
+@media (max-width:560px){.stagecv{aspect-ratio:.6/1;margin:0}.profcv{aspect-ratio:1.25/1;margin:0}}
+.sch{min-width:420px;width:min(100%,640px)}
+.sch .box{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
+.sch .bl{fill:var(--muted);font-size:11.5px;font-weight:600;letter-spacing:.03em}
+.sch .oc{fill:var(--panel);stroke:var(--wire);stroke-width:1.6}
+.sch .dotn{fill:var(--wire)}
+.sch .loop{fill:none;stroke:var(--q1);stroke-width:9;stroke-opacity:.28;stroke-linecap:round;stroke-linejoin:round}
+.sch .cd{fill:none;stroke:var(--fw);stroke-width:9;stroke-opacity:.3;stroke-linecap:round;stroke-linejoin:round}
+.sch .ci{fill:none;stroke:var(--am);stroke-width:9;stroke-opacity:.38;stroke-linecap:round;stroke-linejoin:round}
+.sch .ring{fill:none;stroke:var(--rv);stroke-width:2}
+.sch .ph{fill:none;stroke:var(--rv-ink);stroke-width:2.2;stroke-linecap:round}
+.sch .note{font-size:12px;fill:var(--ink-2)}
+.sch .hl{fill:var(--rv-ink);font-weight:600;font-size:12px}
+.sch .cdt{fill:var(--fw-ink);font-weight:600;font-size:12px}.sch .cit{fill:var(--am-ink);font-weight:600;font-size:12px}
+.sch .ld{fill:var(--q1-ink);font-size:11.5px;font-weight:600}
+.steps{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 14px 8px}
+.steps .seg .btn{min-width:36px;padding:7px 10px;font-weight:600}
+.steps .ttl{font-weight:600;font-size:15px}
+.stagecv{aspect-ratio:2.6/1}
+.cmp{display:grid;grid-template-columns:auto auto auto auto;gap:3px 14px;font-size:14px;align-items:baseline;justify-content:start}
+.cmp b{font-weight:600}.cmp .h{font-size:12.5px;color:var(--muted);font-weight:600}
+.cmp sub{font-size:.74em}
+[hidden]{display:none!important}
+
+:root{--c1:var(--q1);--c1i:var(--q1-ink);--c2:var(--fw);--c2i:var(--fw-ink);--c3:var(--am);--c3i:var(--am-ink);--c4:#7a4fc4;--c4i:#5b35a0;--c5:var(--rv);--c5i:var(--rv-ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c4:#b596f2;--c4i:#cdb8f7}}
+:root[data-theme="dark"]{--c4:#b596f2;--c4i:#cdb8f7}
+.sch{min-width:440px;width:min(100%,680px)}
+.sch .cap{stroke:var(--wire);stroke-width:2.6;fill:none;stroke-linecap:round}
+.sch .k1{stroke:var(--c1)}.sch .k2{stroke:var(--c2)}.sch .k3{stroke:var(--c3)}.sch .k4{stroke:var(--c4)}.sch .k5{stroke:var(--c5)}
+.sch text.t1{fill:var(--c1i);font-weight:600}.sch text.t2{fill:var(--c2i);font-weight:600}.sch text.t3{fill:var(--c3i);font-weight:600}.sch text.t4{fill:var(--c4i);font-weight:600}.sch text.t5{fill:var(--c5i);font-weight:600}
+.sch .halo{stroke:none;opacity:.16}.sch .h1{fill:var(--c1)}.sch .h2{fill:var(--c2)}.sch .h3{fill:var(--c3)}.sch .h4{fill:var(--c4)}.sch .h5{fill:var(--c5)}
+.sch .term{fill:var(--panel);stroke:var(--wire);stroke-width:1.6}
+.sch .dim{opacity:.38}.sch .short{stroke:var(--muted);stroke-width:2.2;fill:none;stroke-linecap:round}
+.sch .st{font-size:11.5px;font-weight:600;fill:var(--muted)}
+.stagecv,.plotcv{aspect-ratio:2/1;margin:0 6px}
+.plotcv.tall{aspect-ratio:1.55/1}
+.plotcv.trade{aspect-ratio:2.7/1}
+@media (max-width:560px){.plotcv.trade{aspect-ratio:1.5/1!important}}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.d1{background:var(--c1)}.d2{background:var(--c2)}.d3{background:var(--c3)}.d4{background:var(--c4)}.d5{background:var(--c5)}
+.tbl{display:grid;grid-template-columns:auto auto auto auto;gap:3px 14px;font-size:14px;align-items:baseline;justify-content:start}
+.tbl .h{font-size:12.5px;color:var(--muted);font-weight:600}.tbl b{font-weight:600}.tbl sub{font-size:.74em}
+.tbl.c5{grid-template-columns:auto auto auto 1fr}
+.tsl{padding:2px 16px 4px}
+.status{min-height:108px}
+.calc .g.row{display:flex;align-items:baseline;flex-wrap:wrap}
+.btn:disabled{opacity:.45;cursor:default}
+@media (max-width:1060px){.stagecv,.plotcv{aspect-ratio:1.7/1}.plotcv.tall{aspect-ratio:1.3/1}.status{min-height:0}}
+@media (max-width:560px){.sch .st{font-size:13px}.stagecv,.plotcv{aspect-ratio:1.05/1;margin:0}.plotcv.tall{aspect-ratio:.85/1}.tsl{padding:2px 10px 4px}}
+</style>
+<style>
+.sch .ibar{fill:none;stroke-linecap:butt;opacity:.3}
+.sch .dimr{stroke:var(--muted)}
+.sch{min-width:330px}
+.sch text.tm{fill:var(--muted)}
+.sch .axis{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:7 4 2 4;fill:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Etajul diferențial cu două tranzistoare</h1>
+      <p class="lede">Prelegerea 11: etajul din Figurile 11.6 și 11.8. Urmăriți cum se împarte curentul I între cele două tranzistoare când se aplică o tensiune diferențială, cum este rejectată o perturbație de mod comun și cum se obțin, din cele două semicircuite, a<sub>dd</sub>, a<sub>cc</sub> și CMRR.</p>
+    </div>
+  </header>
+  <main class="grid">
+    <section class="pane" aria-label="Schema și graficele">
+      <div class="bar"><h2 id="h-sch">Schema etajului</h2>
+        <div class="seg" id="view" role="group" aria-label="Ce se urmărește"><button class="btn" type="button" data-v="stat"><span class="wd">Caracteristica de transfer</span><span class="nw">Transfer</span></button><button class="btn" type="button" data-v="sig"><span class="wd">Mod comun și mod diferențial</span><span class="nw">MC și MD</span></button><button class="btn" type="button" data-v="semi">Semicircuite</button></div></div>
+      <div class="schwrap"><svg class="sch" id="sch" viewBox="0 0 640 370" role="img" aria-label="Schema etajului diferențial sau cele două semicircuite, după vederea aleasă"></svg></div>
+      <div class="tsl" id="tsl"></div>
+      <div class="bar" id="plotbar"><h2 id="h-plot">Caracteristicile statice de transfer</h2></div>
+      <div class="cv plotcv tall" id="cvw"><canvas id="cv" role="img" aria-label="Caracteristicile statice de transfer sau formele de undă de la intrări și ieșiri"></canvas></div>
+      <p class="pnote" id="pnote"></p>
+    </section>
+    <aside class="pane side" aria-label="Explicații, comenzi și rezultate">
+      <div class="status" id="status" data-st="q1"><i></i><span id="statusTxt"></span></div>
+      <div class="keys" id="keys"></div>
+      <div id="devrow"><h3>Tranzistoarele</h3><div class="seg" id="dev" role="group" aria-label="Tipul tranzistoarelor"><button class="btn" type="button" data-v="bjt">TBJ (Figura 11.8)</button><button class="btn" type="button" data-v="mos">TEC-MOS (Figura 11.6)</button></div></div>
+      <div id="srcView"></div>
+      <div><h3>Scenarii</h3><div class="chips" id="chips"></div></div>
+      <div><h3 id="h-calc">Calcule</h3><div class="calc" id="calc"></div></div>
+      <div><h3>Polarizarea etajului</h3><div id="srcCommon"></div></div>
+    </aside>
+  </main>
+  <footer class="foot">
+    <p>Tranzistoarele sunt identice. Pentru TBJ, i<sub>C</sub> = I<sub>S</sub>·exp(v<sub>BE</sub>/V<sub>T</sub>), cu V<sub>T</sub> = 25 mV, I<sub>S</sub> = 1 fA și β = 200 în caracteristicile statice; pentru TEC-MOS, i<sub>D</sub> = K(v<sub>GS</sub> − V<sub>TH</sub>)², cu V<sub>TH</sub> = 1 V. Tensiunile de alimentare sunt ±12 V. Curbele sunt obținute rezolvând numeric ecuațiile etajului, inclusiv cu rezistențe de degenerare și cu rezistența finită R a sursei de curent.</p>
+    <p>În vederea „Mod comun și mod diferențial”, semnalul util are 250 Hz, iar perturbația de mod comun, 50 Hz. Amplificările afișate acolo sunt măsurate pe formele de undă, la cele două frecvențe.</p>
+    <p><a href="../" style="color:inherit">Circuite electronice fundamentale: toate materialele interactive</a></p>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+/* ================= cod comun celor trei aplicații despre comportarea cu frecvența ================= */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const p3 = v => String(+v.toPrecision(3)).replace('-', '−');
+const p2 = v => String(+v.toPrecision(2)).replace('-', '−');
+const Hm = s => s.replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
+function fmtF(f) { const a = Math.abs(f); return a >= 999.5e6 ? [p3(f / 1e9), 'GHz'] : a >= 999.5e3 ? [p3(f / 1e6), 'MHz'] : a >= 999.5 ? [p3(f / 1e3), 'kHz'] : a >= 0.9995 ? [p3(f), 'Hz'] : [p3(f * 1e3), 'mHz']; }
+function fmtR(r) { const a = Math.abs(r); return a >= 999.5e6 ? [p3(r / 1e9), 'GΩ'] : a >= 999500 ? [p3(r / 1e6), 'MΩ'] : a >= 999.5 ? [p3(r / 1e3), 'kΩ'] : [p3(r), 'Ω']; }
+function fmtC(c) { const a = Math.abs(c); return a >= 0.9995e-6 ? [p3(c * 1e6), 'µF'] : a >= 0.9995e-9 ? [p3(c * 1e9), 'nF'] : [p3(c * 1e12), 'pF']; }
+function fmtG(g) { const a = Math.abs(g); return a >= 0.9995e-3 ? [p3(g * 1e3), 'mS'] : [p3(g * 1e6), 'µS']; }
+function fmtT(t) { const a = Math.abs(t); return a >= 0.9995 ? [p3(t), 's'] : a >= 0.9995e-3 ? [p3(t * 1e3), 'ms'] : a >= 0.9995e-6 ? [p3(t * 1e6), 'µs'] : [p3(t * 1e9), 'ns']; }
+const two = a => a[0] + ' ' + a[1];
+const par = (...r) => 1 / r.reduce((s, x) => s + 1 / x, 0);
+const dB = x => 20 * Math.log10(Math.max(x, 1e-300));
+const LOG10 = Math.log10;
+// seria E12 între două puteri ale lui 10 (inclusiv capătul de sus)
+function e12(d0, d1) { const m = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2], out = []; for (let d = d0; d < d1; d++) m.forEach(x => out.push(+(x * Math.pow(10, d)).toPrecision(3))); out.push(Math.pow(10, d1)); return out; }
+
+/* ---------- numere complexe și sisteme liniare mici (metoda nodală) ---------- */
+function csolve(A, b) {
+  const n = b.length, M = A.map((r, i) => r.map(z => [z[0], z[1]]).concat([[b[i][0], b[i][1]]]));
+  for (let c = 0; c < n; c++) {
+    let p = c, best = -1; for (let r = c; r < n; r++) { const m = M[r][c][0] * M[r][c][0] + M[r][c][1] * M[r][c][1]; if (m > best) { best = m; p = r; } }
+    const t = M[c]; M[c] = M[p]; M[p] = t;
+    const pr = M[c][c][0], pi = M[c][c][1], pd = pr * pr + pi * pi;
+    for (let r = c + 1; r < n; r++) {
+      const ar = M[r][c][0], ai = M[r][c][1]; if (ar === 0 && ai === 0) continue;
+      const kr = (ar * pr + ai * pi) / pd, ki = (ai * pr - ar * pi) / pd;
+      for (let j = c; j <= n; j++) { const xr = M[c][j][0], xi = M[c][j][1]; M[r][j][0] -= kr * xr - ki * xi; M[r][j][1] -= kr * xi + ki * xr; }
+    }
+  }
+  const x = new Array(n);
+  for (let r = n - 1; r >= 0; r--) {
+    let sr = M[r][n][0], si = M[r][n][1];
+    for (let j = r + 1; j < n; j++) { sr -= M[r][j][0] * x[j][0] - M[r][j][1] * x[j][1]; si -= M[r][j][0] * x[j][1] + M[r][j][1] * x[j][0]; }
+    const pr = M[r][r][0], pi = M[r][r][1], pd = pr * pr + pi * pi; x[r] = [(sr * pr + si * pi) / pd, (si * pr - sr * pi) / pd];
+  }
+  return x;
+}
+// ecuații nodale: suma curenților care pleacă din nod = curentul injectat; nodul −1 este masa
+function Nodal(n) {
+  const A = Array.from({ length: n }, () => Array.from({ length: n }, () => [0, 0])), b = Array.from({ length: n }, () => [0, 0]);
+  const add = (i, j, re, im) => { if (i >= 0 && j >= 0) { A[i][j][0] += re; A[i][j][1] += im; } };
+  return {
+    y(i, j, re, im) { add(i, i, re, im); add(j, j, re, im); add(i, j, -re, -im); add(j, i, -re, -im); },      // admitanță între nodurile i și j
+    vccs(p, q, cp, cq, g) { add(p, cp, g, 0); add(p, cq, -g, 0); add(q, cp, -g, 0); add(q, cq, g, 0); },     // curentul g·(v_cp − v_cq) pleacă din p și intră în q
+    src(i, re, im) { b[i][0] += re; b[i][1] += im; },
+    solve() { return csolve(A, b); }
+  };
+}
+const cabs = z => Math.hypot(z[0], z[1]);
+// rădăcină pe scară logaritmică, prin înjumătățire: g(f) crescătoare sau descrescătoare, cu semne diferite la capete
+function logRoot(g, f0, f1) { let a = LOG10(f0), b = LOG10(f1), ga = g(f0); for (let k = 0; k < 60; k++) { const m = (a + b) / 2, gm = g(Math.pow(10, m)); if ((gm > 0) === (ga > 0)) { a = m; ga = gm; } else b = m; } return Math.pow(10, (a + b) / 2); }
+
+/* ---------- cursoare ---------- */
+const UI = {}, S = {};
+let update = () => {};
+function srcHTML(id, small) {
+  return `<div class="src" id="${id}"><div class="src-head"><label class="src-name" for="s_${id}"><b></b><span></span></label>` +
+    `<span class="src-ctl"><button class="btn step" type="button" data-d="-1" aria-label="Scade">−</button><output class="src-val${small ? ' sm' : ''}"></output>` +
+    `<button class="btn step" type="button" data-d="1" aria-label="Crește">+</button></span></div>` +
+    `<div class="slider"><input type="range" id="s_${id}"><div class="ticks"></div></div></div>`;
+}
+const posCalc = t => `calc(11px + (100% - 22px) * ${t.toFixed(4)})`;
+// spec: { list: [...] } sau { min, max, step }; log: poziții pe scară logaritmică pentru liste; ticks: [[valoare, etichetă], …]; fmt: valoare → [număr, unitate]
+function mkSlider(k, spec) {
+  const el = $('#' + k), u = UI[k] = Object.assign({ el, inp: el.querySelector('input'), out: el.querySelector('output') }, spec), L = spec.list;
+  const idx = v => { let bi = 0, bd = Infinity; L.forEach((x, i) => { const d = Math.abs(Math.log(x / v)); if (d < bd) { bd = d; bi = i; } }); return bi; };
+  u.pos = v => L ? idx(v) : v;
+  if (L) Object.assign(u.inp, { min: 0, max: L.length - 1, step: 1 }); else Object.assign(u.inp, { min: spec.min, max: spec.max, step: spec.step });
+  const lo = +u.inp.min, hi = +u.inp.max;
+  el.querySelector('.src-name b').innerHTML = Hm(spec.name); el.querySelector('.src-name > span').innerHTML = Hm(spec.hint || '');
+  el.querySelector('.ticks').innerHTML = (spec.ticks || []).map(([v, l], i, a) => i === a.length - 1 ? `<span style="right:0;transform:none">${l}</span>` : `<span style="left:${posCalc((u.pos(v) - lo) / (hi - lo))}">${l}</span>`).join('');
+  u.inp.addEventListener('input', () => { S[k] = L ? L[+u.inp.value] : +u.inp.value; if (spec.on) spec.on(); update(); });
+  el.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => { const d = +b.dataset.d; if (L) { const i = idx(S[k]), onGrid = Math.abs(Math.log(L[i] / S[k])) < 1e-9; let j = onGrid ? i + d : (d > 0 ? (L[i] > S[k] ? i : i + 1) : (L[i] < S[k] ? i : i - 1)); S[k] = L[clamp(j, 0, L.length - 1)]; } else S[k] = clamp(+(S[k] + spec.step * d).toFixed(6), spec.min, spec.max); if (spec.on) spec.on(); update(); }));
+}
+function syncSliders() { Object.keys(UI).forEach(k => { const u = UI[k], a = u.fmt(S[k]); u.inp.value = u.pos(S[k]); u.out.innerHTML = `${a[0]}<small>${a[1] || ''}</small>`; u.inp.setAttribute('aria-valuetext', a.join(' ')); }); }
+function chips(sel, list, apply) { $(sel).innerHTML = list.map((s, i) => `<button class="btn" type="button" data-i="${i}">${Hm(s[0])}</button>`).join(''); $(sel).querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { apply(list[+b.dataset.i][1]); update(); })); }
+function segment(sel, key) { $(sel).querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { S[key] = b.getAttribute('data-v'); update(); })); }
+const syncSeg = (sel, key) => $(sel).querySelectorAll('.btn').forEach(b => b.setAttribute('aria-pressed', b.getAttribute('data-v') === S[key] ? 'true' : 'false'));
+
+/* ---------- desen pe canvas ---------- */
+let COL = null;
+function colors() {
+  const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+  COL = { ink: g('--ink'), ink2: g('--ink-2'), muted: g('--muted'), axis: g('--axis'), grid: g('--grid'), bg: g('--plot-bg'), panel: g('--panel'), panel2: g('--panel-2'), volt: g('--volt'), amp: g('--amp'), rule: g('--rule-2'),
+    c: [null, g('--c1'), g('--c2'), g('--c3'), g('--c4'), g('--c5')], ci: [null, g('--c1i'), g('--c2i'), g('--c3i'), g('--c4i'), g('--c5i')], q1T: g('--q1-tint'), fwT: g('--fw-tint'), amT: g('--am-tint'), rvT: g('--rv-tint'), eqT: g('--eq-tint') };
+}
+const FONT = '"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+function setup(cv) {
+  const r0 = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2.5), W = Math.max(200, r0.width), H = Math.max(100, r0.height);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); c.lineJoin = 'round'; c.lineCap = 'round'; return { c, W, H };
+}
+function txt(c, parts, x, y, o) {
+  o = o || {}; const size = o.size || 12.5, wgt = o.weight || 500; let w = 0; const ws = [];
+  parts.forEach(p => { c.font = `${wgt} ${p[1] ? size * 0.74 : size}px ${FONT}`; const m = c.measureText(p[0]).width; ws.push(m); w += m; });
+  let xx = o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x;
+  if (o.bg) { c.fillStyle = o.bg; c.fillRect(xx - 3, y - size * 0.95, w + 6, size * 1.32); }
+  c.fillStyle = o.color || COL.ink; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  parts.forEach((p, k) => { c.font = `${wgt} ${p[1] ? size * 0.74 : size}px ${FONT}`; c.fillText(p[0], xx, y + (p[1] === 's' ? size * 0.26 : p[1] === 'u' ? -size * 0.42 : 0)); xx += ws[k]; });
+  return w;
+}
+const P = s => { const out = []; s.split(/(_\{[^}]*\}|\^\{[^}]*\})/).forEach(q => { if (!q) return; if (q[0] === '_' && q[1] === '{') out.push([q.slice(2, -1), 's']); else if (q[0] === '^' && q[1] === '{') out.push([q.slice(2, -1), 'u']); else out.push([q, '']); }); return out; };
+function dash(c, x0, y0, x1, y1, col, d, w) { c.strokeStyle = col; c.lineWidth = w || 1; c.setLineDash(d || [4, 4]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]); }
+function decLabel(k) { const u = k < 0 ? ['mHz', k + 3] : k < 3 ? ['Hz', k] : k < 6 ? ['kHz', k - 3] : k < 9 ? ['MHz', k - 6] : ['GHz', k - 9]; return Math.pow(10, u[1]) + ' ' + u[0]; }
+// cadru cu axa frecvenței logaritmică; întoarce funcțiile de poziționare
+function logFrame(c, r, o) {
+  const L0 = LOG10(o.f0), L1 = LOG10(o.f1), X = f => r.x + (LOG10(f) - L0) / (L1 - L0) * r.w, Y = v => r.y + r.h * (1 - (v - o.y0) / (o.y1 - o.y0));
+  c.fillStyle = COL.bg; c.fillRect(r.x, r.y, r.w, r.h);
+  if (o.under) o.under(X, Y);
+  const every = Math.max(1, Math.ceil(58 / (r.w / (L1 - L0)))), ev = o.xfmt ? every : every > 3 ? 3 * Math.ceil(every / 3) : every === 2 ? 3 : every;
+  for (let k = Math.ceil(L0); k <= Math.floor(L1); k++) {
+    const x = X(Math.pow(10, k)); if (k > L0 && k < L1) dash(c, x, r.y, x, r.y + r.h, COL.grid);
+    if (o.xlab && ((k % ev) + ev) % ev === 0) txt(c, [[(o.xfmt || decLabel)(k), '']], x, r.y + r.h + 15, { align: k === Math.floor(L1) && x > r.x + r.w - 20 ? 'right' : 'center', size: 11, color: COL.ink2, weight: 400 });
+  }
+  for (let v = Math.ceil(o.y0 / o.ys - 1e-9) * o.ys; v <= o.y1 + 1e-9; v += o.ys) { const y = Y(v); if (v > o.y0 + 1e-9 && v < o.y1 - 1e-9) dash(c, r.x, y, r.x + r.w, y, COL.grid); txt(c, [[(o.yfmt || p3)(v), '']], r.x - 6, y + 4, { align: 'right', size: 11, color: COL.ink2, weight: 400 }); }
+  c.strokeStyle = COL.rule; c.lineWidth = 1; c.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+  if (o.title) txt(c, P(o.title), r.x, r.y - 8, { size: 12, color: COL.ink2 });
+  return { X, Y, L0, L1 };
+}
+function curve(c, r, X, Y, fn, col, w, d, f0, f1, n) {
+  c.save(); c.beginPath(); c.rect(r.x, r.y, r.w, r.h); c.clip(); c.strokeStyle = col; c.lineWidth = w; c.setLineDash(d || []); c.beginPath();
+  n = n || 360; const a = LOG10(f0), b = LOG10(f1); for (let k = 0; k <= n; k++) { const f = Math.pow(10, a + (b - a) * k / n), x = X(f), y = Y(fn(f)); if (k) c.lineTo(x, y); else c.moveTo(x, y); }
+  c.stroke(); c.setLineDash([]); c.restore();
+}
+function marker(c, x, y, col, rr) { c.fillStyle = col; c.strokeStyle = COL.bg; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, rr || 4.5, 0, 6.2832); c.fill(); c.stroke(); }
+
+/* ---------- elemente de schemă (SVG) ---------- */
+const sub = (a, b) => `${a}<tspan font-size="10" dy="3">${b}</tspan><tspan dy="-3"></tspan>`;
+const zh = (x, y) => `M ${x},${y} l 6,0 l 5,-9 l 10,18 l 10,-18 l 10,18 l 10,-18 l 10,18 l 10,-18 l 5,9 l 4,0`;        // 80 px
+const zv = (x, y) => `M ${x},${y} l 0,4 l -9,4 l 18,8 l -18,8 l 18,8 l -18,8 l 9,4 l 0,4`;                               // 48 px
+const gnd = (x, y) => `M ${x - 16},${y} L ${x + 16},${y} M ${x - 10},${y + 6} L ${x + 10},${y + 6} M ${x - 4},${y + 12} L ${x + 4},${y + 12}`;
+const rvg = (x, y0, yg) => `M ${x},${y0} L ${x},${y0 + 20} ${zv(x, y0 + 20)} M ${x},${y0 + 68} L ${x},${yg} ${gnd(x, yg)}`;      // rezistor vertical spre masă
+const W = d => `<path class="w" d="${d}"/>`;
+const dotn = (x, y) => `<circle class="dotn" cx="${x}" cy="${y}" r="3"/>`;
+const term = (x, y) => `<circle class="term" cx="${x}" cy="${y}" r="3.4"/>`;
+const srcV = (x, y) => `<circle class="w" cx="${x}" cy="${y}" r="16"/><path class="w" d="M ${x - 8},${y} q 4,-8 8,0 q 4,8 8,0"/>`;
+const srcI = (x, y, down) => `<circle class="w" cx="${x}" cy="${y}" r="16"/><path class="w" d="M ${x},${y - 8 * (down ? 1 : -1)} L ${x},${y + 5 * (down ? 1 : -1)}"/><path class="f" d="M ${x},${y + 10 * (down ? 1 : -1)} l -4,${-7 * (down ? 1 : -1)} l 8,0 Z"/>`;
+const lab = (x, y, n, s, v, anchor, cls) => `<text x="${x}" y="${y}" text-anchor="${anchor || 'start'}"${cls ? ` class="${cls}"` : ''}>${sub(n, s)}</text>` + (v ? `<text class="val${cls ? ' ' + cls : ''}" x="${x}" y="${y + 16}" text-anchor="${anchor || 'start'}">${v}</text>` : '');
+// condensator pe un fir orizontal (plăci verticale) sau pe un fir vertical (plăci orizontale), centrat în (x, y)
+const capH = (x, y, k, extra) => `<path class="cap k${k}${extra || ''}" d="M ${x - 4},${y - 11} L ${x - 4},${y + 11} M ${x + 4},${y - 11} L ${x + 4},${y + 11}"/>`;
+const capV = (x, y, k, extra) => `<path class="cap k${k}${extra || ''}" d="M ${x - 11},${y - 4} L ${x + 11},${y - 4} M ${x - 11},${y + 4} L ${x + 11},${y + 4}"/>`;
+// TEC-MOS cu canal n: grila în (gx, gy); drena iese în (gx + 30, yd), sursa în (gx + 30, ys)
+const mos = (gx, gy, yd, ys, nm) => W(`M ${gx},${gy - 18} L ${gx},${gy + 18} M ${gx + 7},${gy - 22} L ${gx + 7},${gy + 22} M ${gx + 7},${gy - 15} L ${gx + 30},${gy - 15} L ${gx + 30},${yd} M ${gx + 7},${gy + 15} L ${gx + 30},${gy + 15} L ${gx + 30},${ys} M ${gx + 17},${gy} L ${gx + 30},${gy} L ${gx + 30},${gy + 15}`) + `<path class="f" d="M ${gx + 8},${gy} l 10,-4.5 l 0,9 Z"/>` + (nm ? `<text x="${gx + 40}" y="${gy + 5}" style="font-weight:600">${nm}</text>` : '');
+// săgeata de tensiune: arc de la + la −, cu vârful la capătul de jos; side = 1 spre dreapta, −1 spre stânga
+const varc = (x, y0, y1, name, side) => `<path class="ar v" d="M ${x},${y0} Q ${x + 14 * side},${(y0 + y1) / 2} ${x},${y1}"/><path class="vol" d="M ${x},${y1} L ${x + 7.1 * side},${y1 - 6.6} L ${x + 0.5 * side},${y1 - 9.7} Z"/><text class="vol" x="${x + 18 * side}" y="${(y0 + y1) / 2 + 4}" text-anchor="${side > 0 ? 'start' : 'end'}">${name}</text>`;
+
+/* ---------- pornirea comună ---------- */
+function boot(init, draw, keys) {
+  const snapshot = () => { const o = {}; keys.forEach(k => { o[k] = S[k]; }); return { S: o }; };
+  const start = d => {
+    try { if (d && d.S) keys.forEach(k => { if (k in d.S && typeof d.S[k] === typeof S[k]) S[k] = d.S[k]; }); } catch (e) { /* stare veche, ignorată */ }
+    colors(); init(); update();
+    if (window.matchMedia) { const mq = matchMedia('(prefers-color-scheme: dark)'), fn = () => { colors(); draw(); }; if (mq.addEventListener) mq.addEventListener('change', fn); else if (mq.addListener) mq.addListener(fn); }
+    let rt = null; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 60); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  };
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(snapshot);
+  if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+}
+
+/* ================= Prelegerea 11: etajul diferențial cu două tranzistoare ================= */
+const VCC = 12, VEE = 12, VT = 0.025, IS = 1e-15, VTH = 1, BETA0 = 200, FD = 250, FC = 50, TW = 0.04;
+const RCV = [1e3, 2e3, 3.3e3, 5.1e3], REV = [0, 25, 50, 100, 200], RTV = [10e3, 50e3, 200e3, 1e6, 1e12], VDV = [1, 2, 5, 10, 20, 50, 100].map(x => x * 1e-3), RLV = [1e3, 5e3, 10e3, 50e3, 1e12];
+const DEF = { vid: 0.02, vidm: 0.4, I: 1e-3, rc: 5.1e3, re: 0, mm: 0, K: 0.5e-3, R: 200e3, vd: 0.01, vcm: 1, beta: 200, rl: 1e12 };
+Object.assign(S, { view: 'stat', dev: 'bjt' }, DEF);
+let D = null;
+const fmtV = v => { const a = Math.abs(v); return a >= 0.9995 ? [p3(v), 'V'] : a >= 0.9995e-3 ? [p3(v * 1e3), 'mV'] : a < 5e-7 ? ['0', 'V'] : [p3(v * 1e6), 'µV']; };
+const fmtI = i => { const a = Math.abs(i); return a >= 0.9995e-3 ? [p3(i * 1e3), 'mA'] : a >= 0.9995e-6 ? [p3(i * 1e6), 'µA'] : a < 5e-10 ? ['0', 'mA'] : [p3(i * 1e9), 'nA']; };
+const fmtRi = r => r >= 1e11 ? ['∞', ''] : fmtR(r);
+const sgn = v => (v > 0 ? '+' : '') + p3(v);
+
+/* ---------- modelul de semnal mare ---------- */
+// curentul de emitor când v_B − v_E = x, cu R_E în serie cu emitorul: x = V_T·ln(α·i/I_S) + R_E·i
+function brE(x, re, alpha) {
+  const u0 = x / VT + Math.log(IS / alpha); if (!re) return Math.exp(Math.min(u0, 5));
+  let u = x > 0.05 ? Math.min(u0, Math.log(x / re)) : u0;
+  for (let k = 0; k < 50; k++) { const e = Math.exp(u), du = (VT * (u - Math.log(IS / alpha)) + re * e - x) / (VT + re * e); u -= du; if (Math.abs(du) < 1e-13) break; }
+  return Math.exp(u);
+}
+// etajul pentru tensiunile de intrare v1, v2; sursa de curent dă I în punctul static și are rezistența de ieșire R
+function pair(v1, v2, Q) {
+  const hiV = Math.max(v1, v2), bj = Q.dev === 'bjt'; let lo, hi;
+  const cur = bj ? v => [brE(v1 - v, Q.re, Q.alpha), brE(v2 - v, Q.re, Q.alpha)] : v => [Q.K * Math.pow(Math.max(0, v1 - v - VTH), 2), Q.K * Math.pow(Math.max(0, v2 - v - VTH), 2)];
+  if (bj) { lo = hiV - 3; hi = hiV - 0.2; } else { lo = hiV - VTH - 13; hi = hiV - VTH; }
+  const g = v => { const c = cur(v); return c[0] + c[1] - Q.I - (v - Q.vn0) / Q.R; };
+  for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (g(m) > 0) lo = m; else hi = m; }
+  const vn = (lo + hi) / 2, c = cur(vn), a = bj ? Q.alpha : 1, o = { v1, v2, vn, i1: a * c[0], i2: a * c[1] };
+  o.vo1 = VCC - Q.rc1 * o.i1; o.vo2 = VCC - Q.rc2 * o.i2; o.vod = o.vo1 - o.vo2; o.voc = (o.vo1 + o.vo2) / 2; return o;
+}
+function mkQ() {
+  const bj = S.view !== 'stat' || S.dev === 'bjt', m = bj ? S.mm / 100 : 0;
+  const Q = { dev: bj ? 'bjt' : 'mos', I: S.I, rc1: S.rc * (1 + m / 2), rc2: S.rc * (1 - m / 2), re: S.view === 'stat' && bj ? S.re : 0, K: S.K, R: 1e12, alpha: BETA0 / (BETA0 + 1), vn0: 0 };
+  Q.vn0 = pair(0, 0, Q).vn; if (S.view === 'sig') Q.R = S.R; return Q;
+}
+const proj = (arr, f, n) => { let s = 0; for (let k = 0; k < n; k++) s += arr[k] * Math.sin(2 * Math.PI * f * TW * k / n); return 2 * s / n; };
+
+function model() {
+  const o = { Q: mkQ() }, Q = o.Q, bj = Q.dev === 'bjt';
+  if (S.view === 'stat') {
+    o.xmax = bj ? 0.4 : 4; o.x = bj ? S.vid : S.vidm; o.P = pair(o.x / 2, -o.x / 2, Q); const n = 240; o.pts = [];
+    for (let k = 0; k <= n; k++) { const x = -o.xmax + 2 * o.xmax * k / n; o.pts.push([x, pair(x / 2, -x / 2, Q)]); }
+    const d = bj ? 1e-4 : 1e-3; o.add = (pair(d / 2, -d / 2, Q).vod - pair(-d / 2, d / 2, Q).vod) / (2 * d); o.vod0 = pair(0, 0, Q).vod;
+    o.Itot = bj ? Q.alpha * S.I : S.I; o.vmax = S.rc * o.Itot;
+    if (bj) { o.lin = 2 * VT + S.re * S.I / 2; o.lim = 4 * VT; } else o.lim = Math.sqrt(S.I / S.K);
+    if (Math.abs(o.vod0) > 1e-9) { let a = -0.1, b = 0.1; for (let k = 0; k < 50; k++) { const m = (a + b) / 2; if (pair(m / 2, -m / 2, Q).vod > 0) a = m; else b = m; } o.voff = (a + b) / 2; } else o.voff = 0;
+    const tan = o.vod0 + o.add * (o.x - 0); o.dev = Math.abs(o.x) > 1e-6 && Math.abs(tan - o.vod0) > 1e-9 ? (1 - (o.P.vod - o.vod0) / (tan - o.vod0)) * 100 : 0;
+  } else if (S.view === 'sig') {
+    const n = 480; o.n = n; o.t = []; o.v1 = []; o.v2 = []; o.o1 = []; o.o2 = []; o.od = []; o.oc = []; o.id = [];
+    for (let k = 0; k <= n; k++) { const t = TW * k / n, c = S.vcm * Math.sin(2 * Math.PI * FC * t), dd = S.vd * Math.sin(2 * Math.PI * FD * t), P = pair(c + dd / 2, c - dd / 2, Q); o.vce = Math.min(o.vce === undefined ? 99 : o.vce, P.vo1 - P.vn, P.vo2 - P.vn); o.t.push(t); o.v1.push(P.v1); o.v2.push(P.v2); o.o1.push(P.vo1); o.o2.push(P.vo2); o.od.push(P.vod); o.oc.push(P.voc); o.id.push(dd); }
+    o.P0 = pair(0, 0, Q); o.add = proj(o.od, FD, n) / S.vd; o.adc = S.vcm > 0 ? proj(o.od, FC, n) / S.vcm : 0; o.acc = S.vcm > 0 ? proj(o.oc, FC, n) / S.vcm : 0; o.odC = proj(o.od, FC, n); o.ocC = proj(o.oc, FC, n);
+    o.gm = Q.alpha * S.I / (2 * VT); o.rpi = BETA0 / o.gm; o.accT = S.R >= 1e11 ? 0 : -S.rc * BETA0 / (o.rpi + (BETA0 + 1) * 2 * S.R); o.addT = -o.gm * S.rc;
+    o.vicmax = VCC + 0.6 - 0.2 - S.rc * S.I / 2; o.vicmin = -VEE + 0.6 + 0.5;
+  } else {
+    o.gm = S.I / (2 * VT); o.rpi = S.beta / o.gm; o.rlh = S.rl >= 1e11 ? Infinity : S.rl / 2; o.rce = isFinite(o.rlh) ? par(S.rc, o.rlh) : S.rc; const ideal = S.R >= 1e11;
+    o.add = -o.rce * S.beta / o.rpi; o.rid = 2 * o.rpi; o.ric = ideal ? Infinity : o.rpi + (S.beta + 1) * 2 * S.R; o.acc = ideal ? 0 : -S.rc * S.beta / o.ric; o.cmrr = ideal ? Infinity : o.add / o.acc;
+    o.accOf = R => -S.rc * S.beta / (o.rpi + (S.beta + 1) * 2 * R);
+  }
+  return o;
+}
+
+/* ---------- schemele ---------- */
+const npnL = (bx, by, yc, ye, nm) => W(`M ${bx - 18},${by} L ${bx},${by} M ${bx},${by - 20} L ${bx},${by + 20} M ${bx},${by - 9} L ${bx + 26},${by - 24} L ${bx + 26},${yc} M ${bx},${by + 9} L ${bx + 26},${by + 24} L ${bx + 26},${ye}`) + `<path class="f" d="M ${bx + 26},${by + 24} L ${bx + 14.2},${by + 22.5} L ${bx + 18.8},${by + 14.5} Z"/>` + (nm ? `<text x="${bx + 36}" y="${by + 5}" style="font-weight:600">${nm}</text>` : '');
+const npnR = (bx, by, yc, ye, nm) => W(`M ${bx + 18},${by} L ${bx},${by} M ${bx},${by - 20} L ${bx},${by + 20} M ${bx},${by - 9} L ${bx - 26},${by - 24} L ${bx - 26},${yc} M ${bx},${by + 9} L ${bx - 26},${by + 24} L ${bx - 26},${ye}`) + `<path class="f" d="M ${bx - 26},${by + 24} L ${bx - 14.2},${by + 22.5} L ${bx - 18.8},${by + 14.5} Z"/>` + (nm ? `<text x="${bx - 36}" y="${by + 5}" text-anchor="end" style="font-weight:600">${nm}</text>` : '');
+const mosR = (gx, gy, yd, ys, nm) => W(`M ${gx},${gy - 18} L ${gx},${gy + 18} M ${gx - 7},${gy - 22} L ${gx - 7},${gy + 22} M ${gx - 7},${gy - 15} L ${gx - 30},${gy - 15} L ${gx - 30},${yd} M ${gx - 7},${gy + 15} L ${gx - 30},${gy + 15} L ${gx - 30},${ys} M ${gx - 17},${gy} L ${gx - 30},${gy} L ${gx - 30},${gy + 15}`) + `<path class="f" d="M ${gx - 8},${gy} l -10,-4.5 l 0,9 Z"/>` + (nm ? `<text x="${gx - 40}" y="${gy + 5}" text-anchor="end" style="font-weight:600">${nm}</text>` : '');
+function schPair(P) {
+  const Q = D.Q, bj = Q.dev === 'bjt', L = bj ? 'C' : 'D', bar = i => (3 + 13 * clamp(i / S.I, 0, 1.2)).toFixed(1); let s = '';
+  s += `<path class="ibar k1" d="M 240,36 L 240,146" stroke-width="${bar(P.i1)}"/><path class="ibar k2" d="M 400,36 L 400,146" stroke-width="${bar(P.i2)}"/>`;
+  s += W(`M 240,34 L 449,34 M 240,34 L 240,52 ${zv(240, 52)} M 400,34 L 400,52 ${zv(400, 52)} M 150,170 L ${bj ? 196 : 210},170 M ${bj ? 444 : 430},170 L 490,170 ` + (Q.re > 0 ? `${zh(240, 250)} ${zh(320, 250)}` : 'M 240,250 L 400,250') + ` M 320,250 L 320,276 M 320,308 L 320,338`);
+  s += bj ? npnL(214, 170, 100, 250, sub('Q', '1')) + npnR(426, 170, 100, 250, sub('Q', '2')) : mos(210, 170, 100, 250, sub('M', '1')) + mosR(430, 170, 100, 250, sub('M', '2'));
+  s += srcI(320, 292, true) + term(146, 170) + term(494, 170) + term(452, 34) + term(320, 342) + dotn(240, 124) + dotn(400, 124) + dotn(320, 250) + dotn(400, 34);
+  if (Q.R < 1e11) s += `<path class="w dimr" d="M 320,264 L 276,264 L 276,268 ${zv(276, 268)} M 276,316 L 276,324 L 320,324"/><text class="tm" x="262" y="290" text-anchor="end">R</text><text class="val tm" x="262" y="306" text-anchor="end">${two(fmtR(Q.R))}</text>`;
+  s += `<text x="462" y="38">+${sub('V', bj ? 'CC' : 'DD')}</text><text x="332" y="350">−${sub('V', bj ? 'EE' : 'SS')}</text><text x="344" y="290">I</text><text class="val" x="344" y="306">${two(fmtI(S.I))}</text>`;
+  s += lab(254, 70, 'R', L + '1', two(fmtR(Q.rc1))) + lab(386, 70, 'R', L + '2', two(fmtR(Q.rc2)), 'end');
+  s += `<text class="t1" x="226" y="66" text-anchor="end">${sub('i', L + '1')}</text><text class="val t1" x="226" y="82" text-anchor="end">${two(fmtI(P.i1))}</text><text class="t2" x="414" y="66">${sub('i', L + '2')}</text><text class="val t2" x="414" y="82">${two(fmtI(P.i2))}</text>`;
+  s += `<text x="226" y="122" text-anchor="end">${sub('v', 'O1')}</text><text class="val" x="226" y="138" text-anchor="end">${two(fmtV(P.vo1))}</text><text x="414" y="122">${sub('v', 'O2')}</text><text class="val" x="414" y="138">${two(fmtV(P.vo2))}</text>`;
+  s += `<path class="ar v" d="M 254,122 Q 320,100 386,122"/><path class="vol" d="M 386,122 L 375.2,122.6 L 377.8,115 Z"/><text class="vol" x="320" y="100" text-anchor="middle" style="font-weight:600">${sub('v', 'OD')} = ${two(fmtV(P.vod))}</text>`;
+  s += `<text x="134" y="166" text-anchor="end">${sub('v', 'I1')}</text><text class="val" x="134" y="182" text-anchor="end">${two(fmtV(P.v1))}</text><text x="506" y="166">${sub('v', 'I2')}</text><text class="val" x="506" y="182">${two(fmtV(P.v2))}</text>`;
+  if (Q.re > 0) s += `<text x="280" y="232" text-anchor="middle">${sub('R', 'E1')}</text><text x="360" y="232" text-anchor="middle">${sub('R', 'E2')}</text><text class="val" x="320" y="232" text-anchor="middle">${two(fmtR(Q.re))}</text>`;
+  return s;
+}
+function schSemi(narrow) {
+  const o = D; let s = narrow ? `<path class="axis" d="M -20,248 L 350,248"/>` : `<path class="axis" d="M 320,14 L 320,306"/>`;
+  s += `<text class="bl" x="160" y="24" text-anchor="middle">SEMICIRCUITUL DE MOD DIFERENȚIAL</text>`; let t = `<text class="bl" x="480" y="24" text-anchor="middle">SEMICIRCUITUL DE MOD COMUN</text>`;
+  // mod diferențial (Figura 11.16): emitorul la masă, sarcina R_L/2
+  s += W(`M 28,170 L 82,170 M 126,120 L 296,120 ${gnd(126, 214)} ${rvg(190, 120, 205)}` + (isFinite(o.rlh) ? ` ${rvg(258, 120, 205)}` : '')) + npnL(100, 170, 120, 214, sub('Q', '1')) + term(24, 170) + term(300, 120) + dotn(190, 120) + (isFinite(o.rlh) ? dotn(258, 120) : '');
+  s += `<text x="30" y="152" text-anchor="middle">${sub('v', 'id')}/2</text><text x="294" y="104" text-anchor="middle">${sub('v', 'od')}/2</text>` + lab(204, 166, 'R', 'C', two(fmtR(S.rc))) + (isFinite(o.rlh) ? `<text x="272" y="166">${sub('R', 'L')}/2</text><text class="val" x="272" y="182">${two(fmtR(o.rlh))}</text>` : '');
+  s += `<text class="hl" x="160" y="48" text-anchor="middle" style="font-size:13px">${sub('a', 'dd')} = ${p3(o.add)}</text><text class="ld" x="160" y="68" text-anchor="middle" style="font-size:12.5px">${sub('R', 'id')} = 2${sub('r', 'π')} = ${two(fmtR(o.rid))}</text>`;
+  // mod comun (Figura 11.18): 2R în emitor
+  t += W(`M 364,170 L 416,170 M 460,120 L 606,120 ${rvg(540, 120, 205)}` + (S.R < 1e11 ? ` ${rvg(460, 214, 296)}` : ' M 460,214 L 460,236')) + npnL(434, 170, 120, 214, sub('Q', '1')) + term(360, 170) + term(610, 120) + dotn(540, 120) + (S.R < 1e11 ? '' : term(460, 240));
+  t += `<text x="360" y="152" text-anchor="middle">${sub('v', 'ic')}</text><text x="610" y="104" text-anchor="middle">${sub('v', 'oc')}</text>` + lab(554, 166, 'R', 'C', two(fmtR(S.rc))) + (S.R < 1e11 ? `<text x="474" y="258">2R</text><text class="val" x="474" y="274">${two(fmtR(2 * S.R))}</text>` : `<text class="note" x="474" y="244">2R → ∞</text>`);
+  t += `<text class="hl" x="480" y="48" text-anchor="middle" style="font-size:13px">${sub('a', 'cc')} = ${S.R < 1e11 ? p3(o.acc) : '0'}</text><text class="ld" x="480" y="68" text-anchor="middle" style="font-size:12.5px">${sub('R', 'ic')} = ${S.R < 1e11 ? two(fmtR(o.ric)) : '∞'}</text>`;
+  s += narrow ? `<g transform="translate(-320,250)">${t}</g>` : t;
+  return s;
+}
+
+/* ---------- graficele ---------- */
+function niceStep(span, n) { const raw = span / n, p = Math.pow(10, Math.floor(LOG10(raw))), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+// cadru liniar; întoarce funcțiile de poziționare
+function linFrame(c, r, o) {
+  const X = x => r.x + (x - o.x0) / (o.x1 - o.x0) * r.w, Y = y => r.y + r.h * (1 - (y - o.y0) / (o.y1 - o.y0));
+  c.fillStyle = COL.bg; c.fillRect(r.x, r.y, r.w, r.h); if (o.under) o.under(X, Y);
+  const xs = o.xs || niceStep(o.x1 - o.x0, r.w / 80), ys = o.ys || niceStep(o.y1 - o.y0, Math.max(2, r.h / 34));
+  for (let k = Math.ceil(o.x0 / xs - 1e-9); k * xs <= o.x1 + 1e-9; k++) { const v = k * xs, x = X(v); if (v > o.x0 + 1e-9 && v < o.x1 - 1e-9) dash(c, x, r.y, x, r.y + r.h, Math.abs(v) < 1e-12 ? COL.rule : COL.grid, Math.abs(v) < 1e-12 ? [] : [4, 4]); if (o.xlab) txt(c, [[o.xfmt(v), '']], x, r.y + r.h + 15, { align: 'center', size: 11, color: COL.ink2, weight: 400 }); }
+  for (let k = Math.ceil(o.y0 / ys - 1e-9); k * ys <= o.y1 + 1e-9; k++) { const v = k * ys, y = Y(v); if (v > o.y0 + 1e-9 && v < o.y1 - 1e-9) dash(c, r.x, y, r.x + r.w, y, Math.abs(v) < 1e-12 ? COL.rule : COL.grid, Math.abs(v) < 1e-12 ? [] : [4, 4]); txt(c, [[o.yfmt(v), '']], r.x - 6, y + 4, { align: 'right', size: 11, color: COL.ink2, weight: 400 }); }
+  c.strokeStyle = COL.rule; c.lineWidth = 1; c.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1); if (o.title) txt(c, P(o.title), r.x, r.y - 8, { size: 12, color: COL.ink2 });
+  return { X, Y };
+}
+function poly(c, r, X, Y, xs, ys, col, w, d) { c.save(); c.beginPath(); c.rect(r.x, r.y, r.w, r.h); c.clip(); c.strokeStyle = col; c.lineWidth = w; c.setLineDash(d || []); c.beginPath(); for (let k = 0; k < xs.length; k++) { const x = X(xs[k]), y = Y(ys[k]); if (k) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); c.setLineDash([]); c.restore(); }
+const num0 = v => (Math.abs(v) < 1e-9 ? '0' : String(+v.toPrecision(3)).replace('-', '−'));
+
+function drawStat() {
+  const { c, W: Wd, H } = setup($('#cv')), o = D, bj = o.Q.dev === 'bjt', small = Wd < 520, lx = small ? 44 : 52, hAll = H - 24 - 36 - 22, h1 = Math.round(hAll * 0.42);
+  const r1 = { x: lx, y: 24, w: Wd - lx - 12, h: h1 }, r2 = { x: lx, y: 24 + h1 + 22, w: Wd - lx - 12, h: hAll - h1 }, xm = o.xmax, kx = bj ? 1e3 : 1, L = bj ? 'C' : 'D';
+  const xs = o.pts.map(p => p[0]), shade = (X, r) => { if (bj) { c.fillStyle = COL.fwT; c.globalAlpha = 0.7; c.fillRect(X(-o.lin), r.y, X(o.lin) - X(-o.lin), r.h); c.globalAlpha = 1; } };
+  const xfmt = v => num0(v * kx), xstep = bj ? 0.1 : 1;
+  const f1 = linFrame(c, r1, { x0: -xm, x1: xm, y0: 0, y1: o.Itot * 1.18, xs: xstep, yfmt: v => num0(v * 1e3), title: 'i_{' + L + '1}, i_{' + L + '2} [mA]', under: X => shade(X, r1) });
+  const f2 = linFrame(c, r2, { x0: -xm, x1: xm, y0: -o.vmax * 1.2, y1: o.vmax * 1.2, xs: xstep, xlab: true, xfmt, yfmt: num0, title: 'v_{OD} [V]', under: X => shade(X, r2) });
+  const lims = bj ? (S.re > 0 ? [] : [o.lim]) : [o.lim]; lims.forEach(v => [-v, v].forEach(x => { if (Math.abs(x) < xm) { dash(c, f1.X(x), r1.y, f1.X(x), r1.y + r1.h, COL.muted, [2, 4]); dash(c, f2.X(x), r2.y, f2.X(x), r2.y + r2.h, COL.muted, [2, 4]); } }));
+  dash(c, r1.x, f1.Y(o.Itot), r1.x + r1.w, f1.Y(o.Itot), COL.muted, [6, 4]); dash(c, r1.x, f1.Y(o.Itot / 2), r1.x + r1.w, f1.Y(o.Itot / 2), COL.muted, [6, 4]);
+  txt(c, P(bj ? 'αI' : 'I'), r1.x + 6, f1.Y(o.Itot) - 5, { size: 11.5, color: COL.muted, weight: 600 }); txt(c, P(bj ? 'αI/2' : 'I/2'), r1.x + 6, f1.Y(o.Itot / 2) - 5, { size: 11.5, color: COL.muted, weight: 600 });
+  poly(c, r1, f1.X, f1.Y, xs, o.pts.map(p => p[1].i1), COL.c[1], 2.8); poly(c, r1, f1.X, f1.Y, xs, o.pts.map(p => p[1].i2), COL.c[2], 2.8);
+  txt(c, P('i_{' + L + '1}'), r1.x + r1.w - 8, f1.Y(o.pts[o.pts.length - 1][1].i1) + 17, { align: 'right', size: 12, weight: 600, color: COL.ci[1] }); txt(c, P('i_{' + L + '2}'), r1.x + 8 + (small ? 34 : 44), f1.Y(o.pts[0][1].i2) + 17, { size: 12, weight: 600, color: COL.ci[2] });
+  // v_OD și tangenta din origine
+  poly(c, r2, f2.X, f2.Y, [-xm, xm], [o.vod0 + o.add * (-xm - 0), o.vod0 + o.add * xm], COL.muted, 1.3, [6, 4]); poly(c, r2, f2.X, f2.Y, xs, o.pts.map(p => p[1].vod), COL.volt, 3);
+  const xt = clamp(-0.72 * o.vmax / Math.abs(o.add), -xm * 0.9, 0); txt(c, P('panta a_{dd} = ' + p3(o.add)), f2.X(xt) - 10, f2.Y(o.vod0 + o.add * xt) + 4, { align: 'right', size: 11.5, weight: 600, color: COL.muted, bg: COL.bg });
+  if (bj && S.re === 0) { txt(c, P('±2V_{T}'), f2.X(o.lin) + 5, r2.y + r2.h - 8, { size: 11, weight: 600, color: COL.muted }); txt(c, P('±4V_{T}'), f2.X(o.lim) + 5, r2.y + 15, { size: 11, weight: 600, color: COL.muted }); }
+  if (!bj && o.lim < xm) txt(c, P('±√(I/K)'), f2.X(o.lim) + 5, r2.y + 15, { size: 11, weight: 600, color: COL.muted });
+  // punctul ales
+  const xc = f1.X(o.x); dash(c, xc, r1.y, xc, r1.y + r1.h, COL.ink2, [3, 3]); dash(c, xc, r2.y, xc, r2.y + r2.h, COL.ink2, [3, 3]); marker(c, xc, f1.Y(o.P.i1), COL.c[1], 5); marker(c, xc, f1.Y(o.P.i2), COL.c[2], 5); marker(c, xc, f2.Y(o.P.vod), COL.ink, 5.5);
+  txt(c, P('v_{ID} [' + (bj ? 'mV' : 'V') + ']'), r2.x + r2.w / 2, r2.y + r2.h + 31, { align: 'center', size: 12, color: COL.muted, weight: 400 });
+}
+function drawSig() {
+  const { c, W: Wd, H } = setup($('#cv')), o = D, small = Wd < 520, lx = small ? 46 : 54, hAll = H - 24 - 34 - 44, hp = Math.floor(hAll / 3), w = Wd - lx - 12;
+  const rng = (arrs, minSpan) => { let a = Infinity, b = -Infinity; arrs.forEach(q => q.forEach(v => { if (v < a) a = v; if (v > b) b = v; })); const m = (a + b) / 2, sp = Math.max(b - a, minSpan) * 1.25; return [m - sp / 2, m + sp / 2]; };
+  const pan = (k, arrs, cols, title, minSpan, yfmt, last, extra) => { const r = { x: lx, y: 24 + k * (hp + 22), w, h: hp }, yr = rng(arrs, minSpan), f = linFrame(c, r, { x0: 0, x1: TW, y0: yr[0], y1: yr[1], xs: 0.01, xlab: last, xfmt: v => num0(v * 1e3), yfmt, title }); if (extra) extra(f, r); arrs.forEach((q, i) => poly(c, r, f.X, f.Y, o.t, q, cols[i][0], cols[i][1], cols[i][2])); return f; };
+  pan(0, [o.v1, o.v2], [[COL.c[1], 2.4], [COL.c[2], 2.4, [5, 4]]], 'intrările v_{I1} (continuu) și v_{I2} (întrerupt) [V]', 0.05, num0, false);
+  pan(1, [o.o1, o.o2], [[COL.c[1], 2.4], [COL.c[2], 2.4]], 'ieșirile v_{O1} și v_{O2} [V]', 0.2, num0, false);
+  const ideal = o.id.map(v => o.P0.vod + o.addT * v); pan(2, [ideal, o.od], [[COL.muted, 1.4, [5, 4]], [COL.volt, 3]], 'ieșirea diferențială v_{OD} [V]; punctat: a_{dd}·v_{ID}', 0.2, num0, true);
+  txt(c, [['timpul [ms]', '']], lx + w / 2, 24 + 2 * (hp + 22) + hp + 31, { align: 'center', size: 12, color: COL.muted, weight: 400 });
+}
+function drawSemi() {
+  const { c, W: Wd, H } = setup($('#cv')), o = D, small = Wd < 520, lx = small ? 44 : 52, r = { x: lx, y: 24, w: Wd - lx - 12, h: H - 24 - 40 }, R0 = 1e3, R1 = 1e7;
+  const aD = dB(Math.abs(o.add)), top = 20 * Math.ceil((aD + 8) / 20), bot = top - 120, rl = k => { const v = Math.pow(10, k); return v >= 1e6 ? v / 1e6 + ' MΩ' : v / 1e3 + ' kΩ'; };
+  const fr = logFrame(c, r, { f0: R0, f1: R1, y0: bot, y1: top, ys: 20, xlab: true, xfmt: rl, title: 'amplificările, în dB, în funcție de R' }), X = fr.X, Y = fr.Y;
+  curve(c, r, X, Y, () => aD, COL.c[3], 2.8, null, R0, R1, 2); curve(c, r, X, Y, R => dB(Math.abs(o.accOf(R))), COL.c[4], 2.8, null, R0, R1, 120);
+  txt(c, P('20·lg|a_{dd}|'), r.x + 8, Y(aD) - 7, { size: 12, weight: 600, color: COL.ci[3] }); const Rr = Math.pow(10, 3 + 4 * (8 + 86) / r.w); txt(c, P('20·lg|a_{cc}|'), r.x + 8, Y(dB(Math.abs(o.accOf(Rr)))) + 19, { size: 12, weight: 600, color: COL.ci[4] });
+  if (S.R < 1e11) { const x = X(S.R), y1 = Y(aD), y2 = Y(dB(Math.abs(o.acc))); c.strokeStyle = COL.ink; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y1 + 6); c.lineTo(x, y2 - 6); c.stroke(); [[y1 + 6, 1], [y2 - 6, -1]].forEach(([y, s]) => { c.fillStyle = COL.ink; c.beginPath(); c.moveTo(x, y - 6 * s); c.lineTo(x - 4.5, y + 3 * s); c.lineTo(x + 4.5, y + 3 * s); c.closePath(); c.fill(); }); marker(c, x, y1, COL.c[3], 5); marker(c, x, y2, COL.c[4], 5); const right = x < r.x + r.w - 124; txt(c, [['CMRR = ' + p3(dB(Math.abs(o.cmrr))) + ' dB', '']], x + (right ? 10 : -10), right ? (y1 + y2) / 2 + 4 : y1 + 24, { align: right ? 'left' : 'right', size: 12.5, weight: 600, bg: COL.bg }); }
+  else txt(c, P('sursă de curent ideală: a_{cc} = 0, CMRR → ∞'), r.x + r.w - 10, r.y + r.h - 12, { align: 'right', size: 12, weight: 600, color: COL.ink2 });
+  txt(c, [['rezistența de ieșire R a sursei de curent', '']], r.x + r.w / 2, r.y + r.h + 32, { align: 'center', size: 12, color: COL.muted, weight: 400 });
+}
+function draw() { if (!D) return; if (S.view === 'stat') drawStat(); else if (S.view === 'sig') drawSig(); else drawSemi(); }
+
+/* ---------- actualizarea ---------- */
+const g = (b, f) => `<div class="g"><b>${Hm(b)}</b><div class="f">${Hm(f)}</div></div>`;
+const SCEN = {
+  stat: [['Valorile de pornire', {}], ['Semnal mare: v_{ID} = 150 mV', { vid: 0.15 }], ['Cu degenerare: R_{E} = 100 Ω', { re: 100, vid: 0.1 }], ['Nesimetrie: R_{C1} cu 5 % mai mare', { mm: 5, vid: 0 }], ['Curent de polarizare dublu', { I: 2e-3 }]],
+  statm: [['Valorile de pornire', {}], ['Semnal mare: v_{ID} = 1.2 V', { vidm: 1.2 }], ['Peste limită: v_{ID} = 2 V', { vidm: 2 }], ['Tranzistoare mai late: K = 2 mA/V²', { K: 2e-3 }], ['Curent de polarizare dublu', { I: 2e-3 }]],
+  sig: [['Valorile de pornire', {}], ['Sursă de curent ideală', { R: 1e12 }], ['Sursă de curent slabă: R = 10 kΩ', { R: 10e3 }], ['Nesimetrie de 5 %', { mm: 5 }], ['Semnal util prea mare: 100 mV', { vd: 0.1 }]],
+  semi: [['Valorile de pornire', {}], ['Sursă de curent slabă: R = 10 kΩ', { R: 10e3 }], ['Sursă de curent ideală', { R: 1e12 }], ['Cu sarcină: R_{L} = 10 kΩ', { rl: 10e3 }], ['Curent mic: I = 0.2 mA', { I: 0.2e-3 }]],
+};
+let shown = '', wasNarrow = null;
+const narrowNow = () => window.innerWidth < 560;
+window.addEventListener('resize', () => { if (wasNarrow !== null && narrowNow() !== wasNarrow) { wasNarrow = narrowNow(); update(); } });
+function layout() {
+  const key = S.view + (S.view === 'stat' ? S.dev : ''); if (key === shown) return; shown = key; const v = S.view, bj = S.dev === 'bjt';
+  const vis = { vid: v === 'stat' && bj, vidm: v === 'stat' && !bj, re: v === 'stat' && bj, mm: (v === 'stat' && bj) || v === 'sig', K: v === 'stat' && !bj, vd: v === 'sig', vcm: v === 'sig', R: v !== 'stat', beta: v === 'semi', rl: v === 'semi' };
+  Object.keys(vis).forEach(k => { $('#' + k).hidden = !vis[k]; }); $('#devrow').hidden = v !== 'stat'; $('#tsl').hidden = v !== 'stat';
+  chips('#chips', SCEN[v === 'stat' && !bj ? 'statm' : v], p => { Object.assign(S, DEF, p); });
+}
+update = function () {
+  wasNarrow = narrowNow(); layout(); D = model(); syncSliders(); syncSeg('#view', 'view'); syncSeg('#dev', 'dev'); const v = S.view, o = D, bj = o.Q.dev === 'bjt', L = bj ? 'C' : 'D';
+  const nar = narrowNow(); $('#sch').setAttribute('viewBox', v === 'semi' ? (nar ? '-35 0 400 562' : '0 0 640 310') : nar ? '66 0 508 360' : '0 0 640 360'); $('#sch').innerHTML = v === 'semi' ? schSemi(nar) : schPair(v === 'stat' ? o.P : o.P0);
+  $('#h-sch').textContent = v === 'semi' ? 'Semicircuitele la semnal mic (Figurile 11.16 și 11.18)' : v === 'sig' ? 'Schema etajului, în punctul static' : 'Schema etajului'; $('#h-plot').textContent = v === 'stat' ? 'Caracteristicile statice de transfer' : v === 'sig' ? 'Formele de undă' : 'Rejecția modului comun';
+  $('#cvw').className = 'cv plotcv' + (v === 'semi' ? '' : ' tall');
+  const num = (k2, a, title) => `<div class="num" title="${title}"><span class="k">${Hm(k2)}</span><span class="v">${a[0]}</span><span class="u">${a[1] || ''}</span></div>`; let st = 'q1', name, desc, h = '';
+  if (v === 'stat') {
+    const P = o.P, x = o.x, ax = Math.abs(x), big = x >= 0 ? 1 : 2, xT = two(fmtV(x));
+    $('#keys').innerHTML = num('i_{' + L + '1}', fmtI(P.i1), 'Curentul primului tranzistor') + num('i_{' + L + '2}', fmtI(P.i2), 'Curentul celui de-al doilea tranzistor') + num('v_{OD}', fmtV(P.vod), 'Tensiunea diferențială de ieșire');
+    const share = Math.max(P.i1, P.i2) / (P.i1 + P.i2) * 100;
+    if (bj) {
+      if (ax < 1e-6) { name = 'v_{ID} = 0: curentul se împarte egal'; desc = 'Cele două tranzistoare au aceeași tensiune v_{BE}, deci i_{C1} = i_{C2} = αI/2' + (S.mm ? '. Rezistoarele din colectoare nu sunt egale, așa că v_{OD} nu este zero: apare o tensiune de decalaj.' : ' și v_{OD} = 0.'); st = S.mm ? 'am' : 'fw'; }
+      else if (ax <= o.lin + 1e-9) { st = 'fw'; name = 'v_{ID} = ' + xT + ': în domeniul liniar'; desc = 'Q_{' + big + '} conduce ' + p3(share) + ' % din curent. Caracteristica urmează încă tangenta din origine: abaterea este de ' + p2(Math.abs(o.dev)) + ' %.'; }
+      else if (share < 98) { st = 'q1'; name = 'v_{ID} = ' + xT + ': caracteristica se curbează'; desc = 'Q_{' + big + '} conduce ' + p3(share) + ' % din curent. Am ieșit din domeniul liniar' + (S.re ? '' : ', |v_{ID}| ≤ 2V_{T} = 50 mV') + ': v_{OD} este cu ' + p2(Math.abs(o.dev)) + ' % sub valoarea dată de tangentă.'; }
+      else { st = 'am'; name = 'v_{ID} = ' + xT + ': limitare'; desc = 'Practic tot curentul I trece prin Q_{' + big + '}, iar celălalt tranzistor este blocat. Tensiunea v_{OD} nu mai poate crește peste αR_{C}I = ' + two(fmtV(o.vmax)) + ', fără ca vreun tranzistor să se satureze.'; }
+      h += g('Curenții', S.re ? 'cu R_{E}, ecuația etajului este transcendentă; rezolvată numeric, dă i_{C1} = ' + two(fmtI(P.i1)) + ' și i_{C2} = ' + two(fmtI(P.i2)) : 'i_{C1} = αI/(1 + e^{−v_{ID}/V_{T}}) = ' + two(fmtI(P.i1)) + ';  i_{C2} = αI/(1 + e^{v_{ID}/V_{T}}) = ' + two(fmtI(P.i2)));
+      h += g('Ieșirile', 'v_{O1} = V_{CC} − R_{C1}i_{C1} = ' + two(fmtV(P.vo1)) + ';  v_{O2} = ' + two(fmtV(P.vo2)) + ';  v_{OD} = v_{O1} − v_{O2} = ' + two(fmtV(P.vod)));
+      h += g('În jurul originii', 'panta caracteristicii: a_{dd} = ' + p3(o.add) + (S.re ? '' : ', adică −g_{m}R_{C}, cu g_{m} = αI/(2V_{T}) = ' + two(fmtG(o.Q.alpha * S.I / (2 * VT)))) + ';  domeniul liniar: |v_{ID}| ≤ ' + (S.re ? '2V_{T} + R_{E}I/2 = ' : '2V_{T} = ') + two(fmtV(o.lin)));
+      if (S.mm) h += g('Decalajul', 'pentru v_{ID} = 0: v_{OD} = α(I/2)(R_{C2} − R_{C1}) = ' + two(fmtV(o.vod0)) + ';  tensiunea de decalaj la intrare: V_{DI} = ' + two(fmtV(o.voff)));
+    } else {
+      if (ax < 1e-6) { st = 'fw'; name = 'v_{ID} = 0: curentul se împarte egal'; desc = 'Cele două tranzistoare au aceeași tensiune v_{GS}, deci i_{D1} = i_{D2} = I/2 și v_{OD} = 0.'; }
+      else if (ax < o.lim) { st = ax < o.lim / 2 ? 'fw' : 'q1'; name = 'v_{ID} = ' + xT + ': ambele tranzistoare conduc'; desc = 'M_{' + big + '} conduce ' + p3(share) + ' % din curent. Suntem la ' + p2(ax / o.lim * 100) + ' % din limita √(I/K) = ' + two(fmtV(o.lim)) + '; v_{OD} este cu ' + p2(Math.abs(o.dev)) + ' % sub valoarea dată de tangenta din origine.'; }
+      else { st = 'am'; name = 'v_{ID} = ' + xT + ': limitare'; desc = 'Am depășit √(I/K) = ' + two(fmtV(o.lim)) + ': tot curentul I trece prin M_{' + big + '}, iar celălalt tranzistor este blocat. Tensiunea v_{OD} rămâne la R_{D}I = ' + two(fmtV(o.vmax)) + '.'; }
+      h += g('Curenții', 'i_{D1,2} = I/2 ± (√2/2)·K·v_{ID}·√(I/K − v_{ID}^{2}/2):  i_{D1} = ' + two(fmtI(P.i1)) + ';  i_{D2} = ' + two(fmtI(P.i2)));
+      h += g('Ieșirile', 'v_{O1} = V_{DD} − R_{D}i_{D1} = ' + two(fmtV(P.vo1)) + ';  v_{O2} = ' + two(fmtV(P.vo2)) + ';  v_{OD} = ' + two(fmtV(P.vod)));
+      h += g('În jurul originii', 'panta caracteristicii: a_{dd} = ' + p3(o.add) + ', adică −g_{m}R_{D}, cu g_{m} = √(2KI) = ' + two(fmtG(Math.sqrt(2 * S.K * S.I))));
+      h += g('Gama dinamică a intrării', '|v_{ID}| ≤ √(I/K) = ' + two(fmtV(o.lim)) + '; crește dacă se mărește I sau se micșorează K');
+    }
+    $('#pnote').innerHTML = Hm(bj ? 'Sus: cei doi curenți de colector, a căror sumă rămâne αI. Jos: tensiunea diferențială de ieșire și, cu linie întreruptă, tangenta din origine, de pantă a_{dd}. Zona verde este domeniul liniar' + (S.re ? ' estimat cu regula empirică 2V_{T} + R_{E}I/2.' : ', |v_{ID}| ≤ 2V_{T}; liniile punctate marchează ±4V_{T}.') : 'Sus: cei doi curenți de drenă, a căror sumă rămâne I. Jos: tensiunea diferențială de ieșire și, cu linie întreruptă, tangenta din origine. Liniile punctate marchează ±√(I/K), limita până la care ambele tranzistoare conduc.');
+  } else if (v === 'sig') {
+    const cm = Math.abs(o.add / (o.acc || 1e-30)), cdB = S.R >= 1e11 || Math.abs(o.acc) < 1e-9 ? '∞' : p3(dB(cm)), res = Math.abs(o.odC);
+    $('#keys').innerHTML = num('a_{dd}', [p3(o.add)], 'Amplificarea de mod diferențial, măsurată la 250 Hz') + num('a_{cc}', [S.R >= 1e11 || Math.abs(o.acc) < 1e-7 ? '0' : p3(o.acc)], 'Amplificarea de mod comun, măsurată la 50 Hz') + num('CMRR', [cdB, cdB === '∞' ? '' : 'dB'], 'Raportul de rejecție a modului comun');
+    const ratio = S.vcm / S.vd;
+    if (o.vce < 0.2) { st = 'am'; name = 'Atenție: un tranzistor iese din regiunea activă'; desc = 'Cu aceste valori, în vârfurile semnalului v_{CE} scade sub V_{CESAT} = 0.2 V. Formele de undă presupun tranzistoarele în regiunea activă normală și nu mai sunt valabile: micșorați I, R_{C} sau semnalele de la intrare.'; }
+    else if (S.vcm === 0) { st = 'fw'; name = 'Fără perturbație de mod comun'; desc = 'La intrări se aplică doar semnalul util, de ' + two(fmtV(S.vd)) + ', simetric: v_{I1} = +v_{ID}/2, v_{I2} = −v_{ID}/2. La ieșirea diferențială apare amplificat de ' + p3(Math.abs(o.add)) + ' ori.'; }
+    else if (Math.abs(o.add) < 0.9 * Math.abs(o.addT)) { st = 'q1'; name = 'Semnalul util este prea mare: ieșirea se limitează'; desc = 'Amplitudinea de ' + two(fmtV(S.vd)) + ' depășește domeniul liniar, |v_{ID}| ≤ 2V_{T} = 50 mV: vârfurile lui v_{OD} se aplatizează, iar amplificarea măsurată scade de la ' + p3(Math.abs(o.addT)) + ' la ' + p3(Math.abs(o.add)) + '.'; }
+    else if (S.mm && res > 1e-3) { st = 'am'; name = 'Nesimetria lasă perturbația să treacă'; desc = 'R_{C1} ≠ R_{C2}, deci cele două ieșiri nu mai răspund identic la modul comun: în v_{OD} apare o componentă de 50 Hz de ' + two(fmtV(res)) + ', pe lângă semnalul util de ' + two(fmtV(Math.abs(o.add) * S.vd)) + '.'; }
+    else { st = 'fw'; name = 'Perturbația de mod comun este rejectată'; desc = 'La fiecare intrare, perturbația de 50 Hz este de ' + p2(ratio) + ' ori mai mare decât semnalul util. ' + (Math.abs(o.ocC) > 1e-6 ? 'Ea ajunge atenuată la v_{O1} și la v_{O2} (' + two(fmtV(Math.abs(o.ocC))) + '), dar identic, așa că în v_{OD} dispare.' : 'Cu sursă de curent ideală, nu ajunge deloc la ieșiri.'); }
+    const comp = (Math.abs(o.add) / Math.abs(o.addT) - 1) * 100;
+    h += g('Semnalele de la intrare', 'v_{ID} = v_{I1} − v_{I2}: ' + two(fmtV(S.vd)) + ', la 250 Hz;  v_{IC} = (v_{I1} + v_{I2})/2: ' + two(fmtV(S.vcm)) + ', la 50 Hz');
+    h += g('Mod diferențial', 'a_{dd} = −g_{m}R_{C} = ' + p3(o.addT) + ', cu g_{m} = αI/(2V_{T}) = ' + two(fmtG(o.gm)) + ';  măsurat pe formele de undă: ' + p3(o.add) + (Math.abs(comp) > 1 ? ' (semnalul este prea mare pentru regimul de semnal mic)' : ''));
+    h += g('Mod comun', S.R >= 1e11 ? 'cu sursă de curent ideală, a_{cc} = 0' : 'a_{cc} = −R_{C}β/[r_{π} + (β + 1)·2R] ≈ −R_{C}/(2R) = ' + p3(o.accT) + ';  măsurat: ' + p3(o.acc));
+    h += g('Rejecția modului comun', S.R >= 1e11 ? 'CMRR → ∞' : 'CMRR = a_{dd}/a_{cc} = 1 + 2g_{m}R = ' + p3(1 + 2 * o.gm * S.R) + ', adică ' + p3(dB(1 + 2 * o.gm * S.R)) + ' dB');
+    if (S.mm) h += g('Efectul nesimetriei', 'a_{dc} = v_{od}/v_{ic} = ' + p3(o.adc) + ': în v_{OD} apar ' + two(fmtV(res)) + ' la 50 Hz;  decalajul static: v_{OD} = ' + two(fmtV(o.P0.vod)) + ' pentru v_{ID} = 0');
+    h += g('Limitele modului comun la intrare', 'v_{ICMAX} = V_{CC} + U_{D} − V_{CESAT} − R_{C}I/2 = ' + two(fmtV(o.vicmax)) + ';  v_{ICMIN} = −V_{EE} + U_{D} + v_{SCMIN} = ' + two(fmtV(o.vicmin)) + '  (U_{D} = 0.6 V, V_{CESAT} = 0.2 V, v_{SCMIN} = 0.5 V)');
+    $('#pnote').innerHTML = Hm('Sus: cele două intrări, aproape suprapuse, fiindcă perturbația de mod comun le afectează la fel. La mijloc: ieșirile, fiecare față de masă. Jos: ieșirea diferențială, în care rămâne semnalul util amplificat; linia punctată este a_{dd}·v_{ID}, răspunsul ideal.');
+  } else {
+    const ideal = S.R >= 1e11, cdB = ideal ? '∞' : p3(dB(Math.abs(o.cmrr)));
+    $('#keys').innerHTML = num('a_{dd}', [p3(o.add)], 'Amplificarea de mod diferențial') + num('a_{cc}', [ideal ? '0' : p3(o.acc)], 'Amplificarea de mod comun') + num('CMRR', [cdB, ideal ? '' : 'dB'], 'Raportul de rejecție a modului comun');
+    st = ideal || dB(Math.abs(o.cmrr)) >= 60 ? 'fw' : 'q1'; name = 'Axa de simetrie împarte etajul în două semicircuite';
+    desc = 'Pentru modul diferențial, nodul emitoarelor și mijlocul lui R_{L} nu își schimbă potențialul: se leagă la masă. Pentru modul comun, prin legătura dintre emitoare și prin R_{L} nu trece curent: se îndepărtează, iar R apare dublată în emitor.';
+    h += g('Parametrii tranzistorului', 'g_{m} = I/(2V_{T}) = ' + two(fmtG(o.gm)) + ';  r_{π} = β/g_{m} = ' + two(fmtR(o.rpi)));
+    h += g('Mod diferențial', 'a_{dd} = −(R_{C}‖R_{L}/2)·β/r_{π} = ' + p3(o.add) + ';  R_{id} = 2r_{π} = ' + two(fmtR(o.rid)));
+    h += g('Mod comun', ideal ? 'cu sursă de curent ideală (R → ∞): a_{cc} = 0, R_{ic} → ∞' : 'a_{cc} = −R_{C}β/[r_{π} + (β + 1)·2R] = ' + p3(o.acc) + ' ≈ −R_{C}/(2R) = ' + p3(-S.rc / (2 * S.R)) + ';  R_{ic} = r_{π} + (β + 1)·2R = ' + two(fmtR(o.ric)));
+    h += g('Raportul de rejecție a modului comun', ideal ? 'CMRR → ∞' : 'CMRR = a_{dd}/a_{cc} = ' + p3(o.cmrr) + ', adică ' + cdB + ' dB' + (isFinite(o.rlh) ? '' : ';  aproximativ 1 + 2g_{m}R = ' + p3(1 + 2 * o.gm * S.R)));
+    $('#pnote').innerHTML = Hm('Amplificarea de mod diferențial nu depinde de R, iar cea de mod comun scade cu 20 dB la fiecare decadă a lui R. Distanța dintre cele două curbe este CMRR: cu cât sursa de curent este mai bună, cu atât modul comun este rejectat mai bine.');
+  }
+  $('#status').setAttribute('data-st', st); $('#statusTxt').innerHTML = `<b>${Hm(name)}</b><span>${Hm(desc)}</span>`; $('#calc').innerHTML = h; draw();
+};
+
+/* ---------- pornirea ---------- */
+function init() {
+  $('#tsl').innerHTML = srcHTML('vid') + srcHTML('vidm'); $('#srcView').innerHTML = ['re', 'K', 'vd', 'vcm', 'R', 'mm', 'beta', 'rl'].map(k => srcHTML(k, true)).join(''); $('#srcCommon').innerHTML = srcHTML('I', true) + srcHTML('rc', true);
+  mkSlider('vid', { min: -0.4, max: 0.4, step: 0.002, ticks: [[-0.4, '−400 mV'], [-0.2, '−200'], [0, '0'], [0.2, '200'], [0.4, '400 mV']], name: 'v_{ID}', hint: 'tensiunea diferențială de intrare, aplicată simetric', fmt: fmtV });
+  mkSlider('vidm', { min: -4, max: 4, step: 0.02, ticks: [[-4, '−4 V'], [-2, '−2'], [0, '0'], [2, '2'], [4, '4 V']], name: 'v_{ID}', hint: 'tensiunea diferențială de intrare, aplicată simetric', fmt: fmtV });
+  mkSlider('re', { list: REV, ticks: [[0, '0'], [25, '25'], [50, '50'], [100, '100'], [200, '200 Ω']], name: 'R_{E}', hint: 'rezistențele de degenerare din emitoare', fmt: v => v ? fmtR(v) : ['0', 'Ω'] });
+  mkSlider('K', { min: 0.2e-3, max: 2e-3, step: 0.1e-3, ticks: [[0.2e-3, '0.2'], [0.5e-3, '0.5'], [1e-3, '1'], [2e-3, '2 mA/V²']], name: 'K', hint: 'parametrul tranzistoarelor MOS', fmt: v => [p3(v * 1e3), 'mA/V²'] });
+  mkSlider('vd', { list: VDV, ticks: [[1e-3, '1 mV'], [10e-3, '10'], [100e-3, '100 mV']], name: 'Semnalul util', hint: 'amplitudinea lui v_{ID}, la 250 Hz', fmt: fmtV });
+  mkSlider('vcm', { min: 0, max: 2, step: 0.1, ticks: [[0, '0'], [1, '1'], [2, '2 V']], name: 'Perturbația de mod comun', hint: 'amplitudinea lui v_{IC}, la 50 Hz', fmt: v => [p3(v), 'V'] });
+  mkSlider('R', { list: RTV, ticks: [[10e3, '10 k'], [50e3, '50 k'], [200e3, '200 k'], [1e6, '1 M'], [1e12, '∞']], name: 'R', hint: 'rezistența de ieșire a sursei de curent', fmt: fmtRi });
+  mkSlider('mm', { min: -10, max: 10, step: 1, ticks: [[-10, '−10 %'], [0, '0'], [10, '+10 %']], name: 'Nesimetria R_{C}', hint: 'cu cât diferă R_{C1} de R_{C2}', fmt: v => [sgn(v), '%'] });
+  mkSlider('beta', { min: 50, max: 400, step: 10, ticks: [[50, '50'], [100, '100'], [200, '200'], [400, '400']], name: 'β', hint: 'factorul de amplificare în curent', fmt: v => [String(v), ''] });
+  mkSlider('rl', { list: RLV, ticks: [[1e3, '1 k'], [10e3, '10 k'], [50e3, '50 k'], [1e12, '∞']], name: 'R_{L}', hint: 'sarcina dintre cele două ieșiri', fmt: fmtRi });
+  mkSlider('I', { min: 0.2e-3, max: 2e-3, step: 0.1e-3, ticks: [[0.2e-3, '0.2'], [0.5e-3, '0.5'], [1e-3, '1'], [2e-3, '2 mA']], name: 'I', hint: 'curentul sursei de polarizare', fmt: fmtI });
+  mkSlider('rc', { list: RCV, ticks: [[1e3, '1 k'], [2e3, '2 k'], [3.3e3, '3.3 k'], [5.1e3, '5.1 kΩ']], name: 'R_{C}', hint: 'rezistoarele din colectoare (sau din drene)', fmt: fmtR });
+  segment('#view', 'view'); segment('#dev', 'dev');
+}
+boot(init, draw, ['view', 'dev', 'vid', 'vidm', 'I', 'rc', 're', 'mm', 'K', 'R', 'vd', 'vcm', 'beta', 'rl']);
+})();
+</script>
+</body>
+</html>

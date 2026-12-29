@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Circuite electronice fundamentale: materiale interactive</title>
+<meta name="description" content="Aplicații interactive care însoțesc cursul universitar „Circuite electronice fundamentale” de Gabriel Bonteanu (Editura Performantica, Iași, 2026).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+  --page:#eceff3;--panel:#ffffff;--panel-2:#f4f6f8;--ink:#1a2130;--ink-2:#3a4354;--muted:#5b6577;--rule:#d7dce3;--rule-2:#bcc4cf;--focus:#3451c6;
+  --tag:#e6ecfa;--tag-ink:#2a479c;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --tag:#1d2740;--tag-ink:#a9c4ff;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --tag:#1d2740;--tag-ink:#a9c4ff;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+.app{max-width:1080px;margin:0 auto;padding:clamp(20px,4vw,44px) clamp(14px,3vw,28px) 28px}
+.kicker{margin:0 0 6px;font-size:13.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{margin:0;font-size:clamp(28px,4.2vw,42px);line-height:1.1;font-weight:600;letter-spacing:-.015em}
+.lede{margin:12px 0 0;max-width:68ch;color:var(--ink-2);font-size:clamp(16px,1.5vw,17.5px)}
+.list{list-style:none;margin:clamp(22px,3.5vw,34px) 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.card{display:flex;flex-direction:column;gap:8px;height:100%;padding:16px 18px 15px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--rule-2);background:var(--panel-2)}
+.card:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+.tag{align-self:flex-start;padding:2px 9px;border-radius:999px;background:var(--tag);color:var(--tag-ink);font-size:13px;font-weight:600}
+.card h2{margin:0;font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.005em}
+.card p{margin:0;color:var(--ink-2);font-size:15px}
+.go{margin-top:auto;padding-top:4px;font-size:14.5px;font-weight:600;color:var(--focus)}
+.foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--rule);color:var(--muted);font-size:14px;display:grid;gap:4px;max-width:90ch}
+.foot p{margin:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <p class="kicker">Materiale interactive</p>
+    <h1>Circuite electronice fundamentale</h1>
+    <p class="lede">Aplicații care însoțesc cursul universitar „Circuite electronice fundamentale” de Gabriel Bonteanu (Editura Performantica, Iași, 2026). În carte, ele sunt semnalate prin casetele „Material interactiv”, cu coduri QR. Fiecare aplicație rulează direct în browser, pe calculator sau pe telefon.</p>
+  </header>
+  <main>
+    <ul class="list">
+      <li><a class="card" href="p01-metoda-rapida/">
+        <span class="tag">Prelegerea 1</span>
+        <h2>Metoda rapidă de analiză la semnal mic</h2>
+        <p>Alegeți amplificatorul cu trei etaje din Figura 1.8 sau desenați-vă propria schemă: aplicația marchează calea de semnal și curenții și scrie amplificarea ca produs de factori, pas cu pas, cu legea lui Ohm, regula divizorului de curent și relațiile tranzistorului. Modul „Frecvență” este folosit în Prelegerile 6 și 7.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p02-comutatia-diodei/">
+        <span class="tag">Prelegerea 2</span>
+        <h2>Comutația diodei semiconductoare</h2>
+        <p>Modificați sursele, rezistorul, timpul de viață al purtătorilor și capacitatea de barieră și urmăriți formele de undă, intervalele comutației directe și inverse, timpii t<sub>r</sub>, t<sub>s</sub> și t<sub>f</sub> și distribuția purtătorilor minoritari în timp. Comparați cu dioda Schottky și cu un redresor la frecvență prea mare.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p03-comutatia-tbj/">
+        <span class="tag">Prelegerea 3</span>
+        <h2>Comutația tranzistorului bipolar</h2>
+        <p>Modificați sursa de comandă, rezistoarele, factorul β și condensatorul de accelerare și urmăriți cele opt intervale ale comutației între blocare și saturație, timpii t<sub>d</sub>, t<sub>r</sub>, t<sub>s</sub> și t<sub>f</sub>, timpii de propagare și sarcina de purtători minoritari stocată în bază.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p04-comutatia-tec-mos/">
+        <span class="tag">Prelegerea 4</span>
+        <h2>Comutația TEC-MOS</h2>
+        <p>Circuitul de test cu R<sub>G</sub> și R<sub>D</sub>: urmăriți formele de undă ale tensiunilor și curenților, intervalele comutației directe și inverse și platoul tensiunii de grilă, pe care curentul de grilă trece prin C<sub>gd</sub>. Punctul de funcționare se deplasează, în același timp, în planul caracteristicilor de ieșire.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p04-inversorul-cmos/">
+        <span class="tag">Prelegerea 4</span>
+        <h2>Inversorul CMOS</h2>
+        <p>Mutați tensiunea de intrare și urmăriți intersecția caracteristicilor de ieșire ale celor două tranzistoare, caracteristica statică de transfer, pragurile logice și marginile de zgomot; apoi urmăriți descărcarea și încărcarea capacității de sarcină, cu timpii de propagare, de cădere și de creștere.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p05-comutator-un-buton/">
+        <span class="tag">Prelegerea 5</span>
+        <h2>Comutator ON/OFF cu un singur buton</h2>
+        <p>Apăsați butonul și urmăriți, pe schemă și pe formele de undă, cum basculează un circuit latch cu două TBJ, cum memorează un condensator starea opusă celei curente și în ce condiții se păstrează cele două stări stabile.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p05-circuit-basculant-astabil/">
+        <span class="tag">Prelegerea 5</span>
+        <h2>Circuitul basculant astabil cu TBJ</h2>
+        <p>Modificați condensatoarele, rezistoarele din baze și tensiunea de alimentare și urmăriți, pe schemă și pe formele de undă, cum se schimbă perioada, factorul de umplere și saltul negativ al tensiunii din bază.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p06-domenii-de-frecventa/">
+        <span class="tag">Prelegerile 6–7</span>
+        <h2>Etajul cu sursă comună pe toată gama de frecvențe</h2>
+        <p>Mutați un cursor de frecvență și urmăriți, pe schemă, care condensatoare se comportă ca scurtcircuite, care ca circuite deschise și care contează. Condensatoarele mari mută marginea de jos a benzii, iar capacitățile parazite, pe cea de sus.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p06-joasa-frecventa/">
+        <span class="tag">Prelegerea 6</span>
+        <h2>Etajul cu sursă comună la joasă frecvență</h2>
+        <p>Modificați condensatoarele de cuplaj și de decuplare și urmăriți cei trei poli pe diagrama Bode, polul dominant și frecvența limită inferioară. Proiectați condensatoarele pentru o frecvență limită impusă și vedeți răspunsul la un semnal dreptunghiular.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p01-metoda-rapida/#ec/fr">
+        <span class="tag">Prelegerea 6</span>
+        <h2>Metoda constantelor de timp la joasă frecvență</h2>
+        <p>Modul „Frecvență” al aplicației cu metoda rapidă: alegeți un condensator de cuplaj sau de decuplare și urmăriți rezistența văzută de la bornele lui, constanta de timp și contribuția la frecvența limită inferioară, comparată cu valoarea citită pe caracteristica de frecvență.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p07-efectul-miller/">
+        <span class="tag">Prelegerea 7</span>
+        <h2>Efectul Miller și banda etajului cu sursă comună</h2>
+        <p>Urmăriți cum capacitatea grilă–drenă apare multiplicată la intrare, comparați răspunsul exact cu teorema Miller și cu metoda constantelor de timp, vedeți compromisul dintre amplificare și bandă și ce se câștigă cu o cascodă.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p01-metoda-rapida/#casc/fr">
+        <span class="tag">Prelegerea 7</span>
+        <h2>Metoda constantelor de timp la înaltă frecvență</h2>
+        <p>Același mod, pornit cu amplificatorul cascodă: fiecare capacitate parazită, cu rezistența văzută de la bornele ei, efectul Miller acolo unde apare și estimarea frecvenței limită superioare. Din listă se pot alege și celelalte etaje.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p08-reactia-negativa/">
+        <span class="tag">Prelegerea 8</span>
+        <h2>Proprietățile reacției negative</h2>
+        <p>Modificați amplificarea amplificatorului de bază și factorul de reacție și urmăriți transmisia pe buclă, desensibilizarea amplificării, reducerea distorsiunilor, extinderea benzii, raportul semnal/zgomot și rezistențele de intrare și de ieșire pentru cele patru topologii.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p09-reactia-paralel-paralel/">
+        <span class="tag">Prelegerea 9</span>
+        <h2>Analiza unui amplificator cu reacție paralel–paralel</h2>
+        <p>Parcurgeți pe etape exemplul din curs: bucla de reacție, semnul reacției, topologia, forma standard, „circuitul a” și „circuitul f”. Modificați rezistoarele și factorul β și urmăriți transmisia pe buclă, amplificarea stabilizată de reacție și rezistențele de intrare și de ieșire.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p10-reactia-serie-serie/">
+        <span class="tag">Prelegerea 10</span>
+        <h2>Analiza unui amplificator cu reacție serie–serie</h2>
+        <p>Trei tranzistoare, cu reacția adusă din emitorul ultimului în emitorul primului. Parcurgeți pe etape exemplul din curs, până la „circuitul a” și „circuitul f”, modificați rezistoarele și factorii β și urmăriți transadmitanța stabilizată de reacție și creșterea rezistențelor de intrare și de ieșire, comparate cu rezolvarea directă a schemei.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p10-reactia-paralel-serie/">
+        <span class="tag">Prelegerea 10</span>
+        <h2>Analiza unui amplificator cu reacție paralel–serie</h2>
+        <p>Două tranzistoare, cu reacția adusă în emitorul primului. Parcurgeți pe etape exemplul din curs, de la bucla de reacție până la „circuitul a” și „circuitul f”, modificați rezistoarele și factorul β și urmăriți amplificarea în tensiune, creșterea rezistenței de intrare și scăderea celei de ieșire.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p11-etajul-diferential/">
+        <span class="tag">Prelegerea 11</span>
+        <h2>Etajul diferențial cu două tranzistoare</h2>
+        <p>Aplicați o tensiune diferențială și urmăriți cum se împarte curentul de polarizare între cele două tranzistoare, bipolare sau TEC-MOS, până la limitare. Suprapuneți o perturbație de mod comun peste semnalul util și vedeți cum dispare la ieșirea diferențială, apoi regăsiți amplificările și CMRR pe cele două semicircuite.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p12-stabilizatorul-zener/">
+        <span class="tag">Prelegerea 12</span>
+        <h2>Stabilizatorul parametric cu diodă Zener</h2>
+        <p>Alegeți tensiunea de intrare și variația ei, curentul maxim de sarcină și rezistorul R și vedeți dacă dioda rămâne între curentul de cot și curentul maxim admis în cele două situații extreme. Fereastra de valori pentru R apare direct pe grafic, alături de caracteristica de ieșire și de cea de transfer.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p12-stabilizatorul-cu-ers/">
+        <span class="tag">Prelegerea 12</span>
+        <h2>Stabilizatorul de tensiune cu element de reglaj serie</h2>
+        <p>Modificați tensiunea de intrare, sarcina și amplificarea amplificatorului de eroare și urmăriți cum bucla de reacție menține tensiunea de ieșire, de la ce tensiune de intrare stabilizează, cum limitează protecția curentul la suprasarcină și la scurtcircuit și cât disipă tranzistorul serie.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p13-oscilatorul-wien/">
+        <span class="tag">Prelegerea 13</span>
+        <h2>Oscilatorul cu punte Wien</h2>
+        <p>Urmăriți cum fixează rețeaua Wien frecvența de oscilație și ce amplificare cer condițiile lui Barkhausen. Porniți oscilatorul de la o perturbație mică și vedeți cum cresc oscilațiile și cum se stabilizează amplitudinea: cu distorsiuni, prin saturația amplificatorului, sau curat, cu un termistor în bucla de reacție negativă.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p13-oscilatoare-lc/">
+        <span class="tag">Prelegerea 13</span>
+        <h2>Oscilatoare LC în trei puncte</h2>
+        <p>Hartley, Colpitts și Clapp: alegeți schema și valorile reactanțelor și urmăriți condiția de fază, condiția de amplitudine și transmisia pe buclă. Vedeți cum cresc oscilațiile după amorsare și cât mută capacitățile parazite ale tranzistorului frecvența de oscilație la fiecare schemă.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p14-etajul-in-contratimp/">
+        <span class="tag">Prelegerea 14</span>
+        <h2>Etajul de putere în contratimp</h2>
+        <p>Urmăriți caracteristica de transfer a etajului în clasa B, zona moartă și distorsiunea de trecere, apoi polarizați joncțiunile bază–emitor și vedeți cum dispare distorsiunea în clasa AB. Comparați puterea absorbită, puterea în sarcină și puterea disipată în funcție de amplitudine și verificați dacă tranzistoarele fac față.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p14-audio-cu-reactie/">
+        <span class="tag">Prelegerile 8 și 14</span>
+        <h2>Amplificator audio în clasa B, cu reacție negativă</h2>
+        <p>Un amplificator de tensiune urmat de un etaj final în clasa B. Mutați priza de reacție din bazele tranzistoarelor finale la ieșire și urmăriți cum bucla de reacție îngustează zona moartă și reduce distorsiunea de trecere de aproximativ (1 + T) ori. Cu un pol în amplificator, vedeți cum distorsiunea reapare la frecvențe mari și de ce etajul final se polarizează totuși în clasa AB. Variantele pot fi și ascultate.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+    </ul>
+  </main>
+  <footer class="foot">
+    <p>Gabriel Bonteanu, Facultatea de Electronică, Telecomunicații și Tehnologia Informației, Universitatea Tehnică „Gheorghe Asachi” din Iași.</p>
+    <p>Aplicațiile folosesc modele didactice simplificate; ipotezele fiecărui model sunt descrise în subsolul aplicației.</p>
+  </footer>
+</div>
+</body>
+</html>
