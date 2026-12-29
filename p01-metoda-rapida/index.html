@@ -58,7 +58,7 @@ select{padding:6px 8px;max-width:100%;min-width:0;flex:1 1 240px}
 .btn{appearance:none;font:inherit;font-size:13.5px;font-weight:500;line-height:1.2;color:var(--ink);background:var(--panel);border:1px solid var(--rule-2);border-radius:6px;padding:6px 11px;cursor:pointer;white-space:nowrap}
 .btn:hover{background:var(--panel-2)}
 .btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
-.btn:disabled{opacity:.5;cursor:default}
+.btn:disabled{opacity:.5;cursor:default}.btn[hidden]{display:none}
 :focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
 .ptext{margin:4px 14px 0;max-width:88ch}
 .ptext .fig{color:var(--muted);white-space:nowrap}
@@ -297,6 +297,7 @@ details.models p{margin:0 0 4px;color:var(--ink-2)}
           <label class="chk"><input type="checkbox" id="t-v" checked> Potențialele nodurilor</label>
           <label class="chk"><input type="checkbox" id="t-i"> Curenții prin ramuri</label>
           <button class="btn" type="button" id="clr">Șterge markerii</button>
+          <button class="btn" type="button" id="outreset" hidden>Ieșirea din carte</button>
         </div>
       </div>
       <div class="draw" id="draw" hidden>
@@ -1271,6 +1272,8 @@ function ssSchematic(sch, sol, keepCap) {      // keepCap(c): condensatoarele ca
 }
 
 
+// numele tensiunii de la nodul de ieșire: v_o la ieșirea circuitului, v_x la un nod ales de utilizator
+var RP_OUT = 'v_o';
 // ===================================================================================================
 // Metoda rapidă (cursul de Circuite electronice fundamentale, Prelegerea 1): amplificarea se scrie ca un lanț de
 // factori de-a lungul căii de semnal. Se pleacă de la tensiunea de ieșire (legea lui Ohm), se merge din curent în
@@ -1475,7 +1478,7 @@ function rpAnalyze(ss, net) {
       }
       q = { n: qn(t, h.outT), v: tv[h.outT], kind: 'i', node: h.to, via: t };
     }
-    if (q.kind === 'i') { var Ro = seen(ss.out, [q.via], []); if (Ro.t === 'inf') throw { rp: 'openout' }; step('ohm', { n: 'v_o', v: V(ss.out) }, q, Ro, { unit: 'Ω', node: ss.out, ids: at(ss.out, [q.via]), hop: path.length, output: true }); }
+    if (q.kind === 'i') { var Ro = seen(ss.out, [q.via], []); if (Ro.t === 'inf') throw { rp: 'openout' }; step('ohm', { n: RP_OUT, v: V(ss.out) }, q, Ro, { unit: 'Ω', node: ss.out, ids: at(ss.out, [q.via]), hop: path.length, output: true }); }
     else if (q.kind === 'ctl') throw { rp: 'nopath' };
   } catch (e) { if (e && e.rp) { res.why = e.rp; res.steps = []; res.defs = []; return res; } throw e; }
   res.local = res.steps.every(function (s) { return s.ok; });
@@ -1761,7 +1764,7 @@ function preset(o, build) { var s = new Sch(); build(s); o.comps = s.comps; o.wi
 preset({ id: 'f1-8', group: 'Cursul CEF', title: 'Figura 1.8: amplificator cu trei etaje', fig: 'Figura 1.8',
   text: 'Amplificatorul din Prelegerea 1, cu valorile din figură: Q<sub>1</sub> în conexiune bază comună, Q<sub>2</sub> (pnp) în emitor comun cu rezistență în emitor și Q<sub>3</sub> în colector comun. Schema de mai jos corespunde Figurii 1.14.',
   tryf: 'Dați condensatoarelor C<sub>∞</sub> valori finite, de exemplu 10 µF, și urmăriți cum apare frecvența limită inferioară. La înaltă frecvență domină C<sub>μ1</sub>: baza lui Q<sub>1</sub> nu este decuplată la masă, deci rezistența din colector apare înmulțită, ca la efectul Miller.',
-  tryit: 'Comparați lanțul de factori cu relația din curs. Alegeți ieșirea în colectorul lui Q<sub>2</sub>, cu un clic pe fir, și urmăriți cum se scurtează lanțul.' },
+  tryit: 'Comparați lanțul de factori cu relația din curs. Mutați ieșirea în colectorul lui Q<sub>2</sub>, cu un clic pe fir: nodul ales se notează v<sub>x</sub>, iar lanțul se scurtează. Butonul „Ieșirea din carte” readuce ieșirea la R<sub>L</sub>.' },
 function (s) {
   s.add('rail', 49, 4, { name: 'V_CC', V: 10 }); s.w([49, 4], [49, 8]); s.w([24, 8], [76, 8]);
   s.add('npn', 34, 30, { name: 'Q_1', beta: 100, VBE: 0.6, VCES: 0.2 });
@@ -2002,6 +2005,13 @@ function recompute(light) {              // light: doar schema și nodurile, fă
   if (state.solIdx >= cur.res.valid.length) state.solIdx = 0;
   cur.sol = cur.ready ? (cur.res.valid[state.solIdx] || null) : null;
   cur.ss = null;
+  // nod de ieșire ales de utilizator, altul decât ieșirea circuitului (nodul lui R_L): se notează v_x, nu v_o
+  cur.custom = false; RP_OUT = 'v_o';
+  if ((state.mode === 'ss' || state.mode === 'fr') && cur.sol) {
+    var oc = state.ssOut[state.pid], ocd = oc ? cur.net.nodeAt([oc.nx, oc.ny]) : -1;
+    if (ocd >= 0) { var b0 = ssBuild(cur.net, cur.sol, -1); cur.custom = !!(b0.map && b0.out >= 0 && b0.map(ocd) !== b0.out); }
+    if (cur.custom) RP_OUT = 'v_x';
+  }
   if (state.mode === 'ss' && cur.sol) {
     var o = state.ssOut[state.pid], od = o ? cur.net.nodeAt([o.nx, o.ny]) : -1;
     cur.ss = ssAnalyze(cur.net, cur.sol, od); cur.ss.sch = ssSchematic(cur.sch, cur.sol);
@@ -2205,7 +2215,7 @@ function render() {
   });
 
   // semnal mic: nodul de intrare și nodul de ieșire
-  if (ssm && cur.ss.pts) [['i', 'v_i'], ['o', 'v_o']].forEach(function (it) {
+  if (ssm && cur.ss.pts) [['i', 'v_i'], ['o', RP_OUT]].forEach(function (it) {
     var p = cur.ss.pts[it[0]]; if (!p) return;
     var pt = [p[0] * U, p[1] * U], parts = nameParts(it[1]).map(function (z) { return [z[0], z[1] === 's' ? 's' : '']; }), w = pillW(parts, 600), h = 10.6;
     var r = place(obst, w, h, [[pt[0] + 5, pt[1] - h - 5], [pt[0] - w - 5, pt[1] - h - 5], [pt[0] + 5, pt[1] + 5], [pt[0] - w - 5, pt[1] + 5]], 40); grow(r);
@@ -2388,17 +2398,17 @@ function buildSS() {                      // panoul „Semnal mic, în mijlocul 
   function row(lhs, sym, val, sub) { return '<div class="ssr"><span class="lhs">' + lhs + '</span><span class="eq">' + (sym ? ' = ' + sym : '') + ' = <b>' + val + '</b></span>' + (sub ? '<span class="sub">cu ' + sub + '</span>' : '') + '</div>'; }
   var fR = function (v) { return isFinite(v) ? fmt(v * 1e3, 'Ω') : '∞'; }, fA = function (v) { return isFinite(v) ? trimNum(v, 4) : '—'; };
   h += rpPanel() + '<h3 class="rph">Parametrii amplificatorului, din rezolvarea completă</h3>';
-  h += row(Q('a', 'v') + ' = ' + Q('v', 'o') + '/' + Q('v', 'i'), rpOK ? '' : rpBeta(s.av), fA(n.av));
+  h += row(Q('a', 'v') + ' = ' + Q('v', OS()) + '/' + Q('v', 'i'), rpOK ? '' : rpBeta(s.av), fA(n.av));
   h += row(Q('R', 'i'), rpBeta(s.Ri), fR(n.Ri), rpBeta(s.RiSub));
-  h += row(Q('R', 'o'), rpBeta(s.Ro), fR(n.Ro), rpBeta(s.RoSub));
-  if (ss.rg) h += row(Q('a', 'vg') + ' = ' + Q('v', 'o') + '/' + Q('v', 'g'), Q('a', 'v') + '<span class="ts"></span><span class="fr"><span class="fn">' + Q('R', 'i') + '</span><span class="fd">' + Q('R', 'i') + ' + ' + symHTML(ss.rg.sym) + '</span></span>', fA(n.avg));
+  h += row(Q('R', OS()), rpBeta(s.Ro), fR(n.Ro), rpBeta(s.RoSub));
+  if (ss.rg) h += row(Q('a', 'vg') + ' = ' + Q('v', OS()) + '/' + Q('v', 'g'), Q('a', 'v') + '<span class="ts"></span><span class="fr"><span class="fn">' + Q('R', 'i') + '</span><span class="fd">' + Q('R', 'i') + ' + ' + symHTML(ss.rg.sym) + '</span></span>', fA(n.avg));
   var sdf = (s.defs || []).filter(function (d) { return !rpOK || [s.Ri, s.RiSub, s.Ro, s.RoSub].join(' ').indexOf(d.split(' = ')[0]) >= 0; });
   if (sdf.length) h += '<p class="ssd">Notații: ' + rpBeta(sdf.join(', ')) + '.</p>';
   if (ss.symErr || (!s.av && !s.Ri && !s.Ro)) h += '<p class="ssd">Pentru această schemă sunt afișate doar valorile numerice.</p>';
   var conv = [];
   conv.push(ss.rg ? symHTML(ss.rg.sym) + ' este rezistența generatorului, deci intrarea (' + Q('v', 'i') + ', ' + Q('R', 'i') + ') este după el' : 'Intrarea este la bornele sursei de semnal; un rezistor numit R<sub>g</sub>, înseriat cu ea, este tratat ca rezistență a generatorului');
-  conv.push(ss.rl ? Q('R', 'o') + ' se calculează fără ' + symHTML(ss.rl.sym) + ', cu generatorul pasivizat' : Q('R', 'o') + ' se calculează cu generatorul pasivizat; un rezistor numit R<sub>L</sub>, legat la ieșire, este tratat ca sarcină');
-  h += '<p class="ssd">' + conv.join('. ') + '. Ieșirea se schimbă cu un clic pe alt nod.</p>';
+  conv.push(ss.rl ? Q('R', 'o') + ' se calculează fără ' + symHTML(ss.rl.sym) + ', cu generatorul pasivizat' : cur.custom ? Q('R', 'x') + ' este rezistența văzută în nodul ales, cu generatorul pasivizat' : Q('R', 'o') + ' se calculează cu generatorul pasivizat; un rezistor numit R<sub>L</sub>, legat la ieșire, este tratat ca sarcină');
+  h += '<p class="ssd">' + conv.join('. ') + '. ' + (cur.custom ? 'Ieșirea a fost mutată în nodul ales, notat cu ' + Q('v', 'x') + '; butonul „' + outResetLabel() + '” o readuce la ' + Q('v', 'o') + '.' : 'Ieșirea se schimbă cu un clic pe alt nod; nodul ales se notează cu ' + Q('v', 'x') + '.') + '</p>';
   $('why').innerHTML = h;
 }
 function buildHeader() {
@@ -2407,6 +2417,8 @@ function buildHeader() {
   var tr = state.mode === 'fr' ? (p.tryf || '') : p.tryit;
   $('ptry').innerHTML = tr ? '<b>De încercat:</b> ' + tr : '';
 }
+function OS() { return cur && cur.custom ? 'x' : 'o'; }                       // indicele mărimilor de la ieșire
+function outResetLabel() { return state.pid === 'own' ? 'Ieșirea de la sarcină' : 'Ieșirea din carte'; }
 var HINTS = { fr: 'Schema de regim variabil, cu condensatoarele la locul lor. Un clic pe un condensator sau pe un tranzistor alege capacitatea și arată rezistența văzută de la bornele ei; nodul de ieșire se alege în modul „Metoda rapidă”.', ss: 'Schema echivalentă la semnal mic, cu calea de semnal marcată. Un clic pe un fir sau pe un terminal alege nodul de ieșire; un clic pe o etichetă arată pasul din lanț.', edit: 'Schema în curent continuu, cu punctul static de funcționare. Un clic pe o componentă îi arată valorile în lista din dreapta.', v: 'Un clic pe un fir sau pe un terminal pune un marker de tensiune (potențialul față de masă). Un clic pe marker îl șterge.', i: 'Un clic pe terminalul unei componente pune un marker de curent. Un clic pe marker îl șterge.' };
 function syncControls() {
   ['draw', 'edit', 'v', 'i', 'ss', 'fr'].forEach(function (m) { $('m-' + m).setAttribute('aria-pressed', state.mode === m ? 'true' : 'false'); });
@@ -2414,6 +2426,7 @@ function syncControls() {
   $('t-psf').checked = state.show.psf; $('t-v').checked = state.show.v; $('t-i').checked = state.show.i;
   $('hint').textContent = flashMsg || (state.mode === 'draw' ? drawHint() : HINTS[state.mode]);
   $('clr').disabled = !((state.markers[state.pid] || []).length);
+  $('outreset').hidden = !(cur && cur.custom && (state.mode === 'ss' || state.mode === 'fr')); $('outreset').textContent = outResetLabel();
   $('reset').hidden = state.pid === 'own';
   $('reset').disabled = !state.edits[state.pid] || !Object.keys(state.edits[state.pid]).length;
   syncEditor();
@@ -2445,6 +2458,7 @@ $('reset').addEventListener('click', function () { delete state.edits[state.pid]
 ['edit', 'v', 'i', 'ss', 'fr'].forEach(function (m) { $('m-' + m).addEventListener('click', function () { var was = state.mode; flashMsg = null; state.mode = m; eds.pend = null; eds.path = null; eds.cursor = null; state.selW = null; if ((was === 'fr') !== (m === 'fr')) { recompute(true); buildValues(); buildHeader(); } update(); setHash(); }); });
 [['t-psf', 'psf'], ['t-v', 'v'], ['t-i', 'i']].forEach(function (t) { $(t[0]).addEventListener('change', function () { state.show[t[1]] = $(t[0]).checked; render(); syncControls(); }); });
 $('clr').addEventListener('click', function () { delete state.markers[state.pid]; render(); syncControls(); });
+$('outreset').addEventListener('click', function () { delete state.ssOut[state.pid]; update(); });
 $('vals').addEventListener('input', function (ev) {
   var inp = ev.target; if (!inp.getAttribute || !inp.getAttribute('data-f')) return;
   var c = cur.byId[inp.getAttribute('data-c')], fd = FIELDS[c.kind].filter(function (f) { return f.f === inp.getAttribute('data-f'); })[0], v = parseVal(inp.value);
@@ -2785,10 +2799,10 @@ function rpPanel() {
   // calea
   var names = {}; cur.net.els.forEach(function (e) { names[e.id] = e.c.name || ''; });
   var via = rp.path.filter(function (x) { return x.k === 'T'; }).map(function (x) { var c = x.inT === 'E' ? (x.t.bjt ? 'BC' : 'GC') : x.outT === 'C' ? (x.t.bjt ? 'EC' : 'SC') : (x.t.bjt ? 'CC' : 'DC'); return nameHTML(names[x.t.id] || 'Q') + ' (' + RPCONN[c] + ')'; });
-  h += '<p class="rpway"><b>Calea de semnal:</b> ' + gname + ' → ' + via.join(' → ') + ' → ' + Q('v', 'o') + '. Se pleacă de la ieșire și se merge spre generator.</p>';
+  h += '<p class="rpway"><b>Calea de semnal:</b> ' + gname + ' → ' + via.join(' → ') + ' → ' + Q('v', OS()) + '. Se pleacă de la ieșire și se merge spre generator.</p>';
   if (!rp.dver) h += '<p class="msg">' + (rp.multi ? 'Semnalul are mai multe căi între generator și ieșire' : 'Unele mărimi de pe cale depind și de restul circuitului') + ': circuitul are reacție sau o cale ocolitoare, deci relațiile locale marcate cu „✗” nu sunt valabile. Metoda rapidă nu se aplică direct: produsul factorilor ar da ' + two[0] + ', dar valoarea exactă, din rezolvarea completă, este ' + aN + ' = <b>' + two[1] + '</b>. Circuitele cu reacție se analizează ca în Prelegerile 8–10 ale cursului.</p>';
   // lanțul
-  h += '<div class="rpchain' + (rp.dver ? '' : ' bad') + '"><span class="lhs">' + aN + ' = <span class="fr"><span class="fn">' + Q('v', 'o') + '</span><span class="fd">' + den + '</span></span> ' + (rp.dver ? '=' : '≠') + ' ' + (sgn < 0 && shown >= n ? '−' : '') + '</span>';
+  h += '<div class="rpchain' + (rp.dver ? '' : ' bad') + '"><span class="lhs">' + aN + ' = <span class="fr"><span class="fn">' + Q('v', OS()) + '</span><span class="fd">' + den + '</span></span> ' + (rp.dver ? '=' : '≠') + ' ' + (sgn < 0 && shown >= n ? '−' : '') + '</span>';
   D.forEach(function (s, d) {
     if (s.type === 'same') return;
     h += d < shown ? '<button type="button" class="chip rp-' + rpKind(s) + (st.sel === d ? ' sel' : '') + '" data-rps="' + d + '" title="' + rpTitle(s) + '">' + xH(s.fac, 'mul') + '</button>' : '<span class="chip hid" aria-label="factor nedescoperit">?</span>';
@@ -2815,7 +2829,7 @@ function rpPanel() {
   // notații și verificare
   var defs = rp.defs.filter(function (d) { return D.slice(0, shown).some(function (s) { return rpUses(s, d.name, rp); }); });
   if (defs.length) h += '<div class="rpdefs"><span class="und">unde:</span>' + defs.map(function (d) { return '<span class="df">' + rpName(d.name) + ' = ' + xH(d.expr, '') + ' = <b>' + fmt(d.v * 1e3, 'Ω') + '</b></span>'; }).join('') + '</div>';
-  if (shown >= n && rp.dver) h += '<p class="rpok">✓ Produsul factorilor coincide cu rezolvarea completă a circuitului.' + (!rp.hasRef ? '' : vi ? ' Raportat la tensiunea generatorului, ' + Q('a', 'vg') + ' = ' + Q('v', 'o') + '/' + gname + ' = <b>' + trimNum(rp.avg, 4) + '</b>: ' + (D[n - 1].vig ? 'apare în plus divizorul de tensiune format de ' + rgx + ' cu rezistențele din grilă.' : 'ultimul factor devine 1/(' + rgx + ' + ' + Q('R', 'i') + ').') : ' Raportat la tensiunea de la intrare, ' + Q('a', 'v') + ' = ' + Q('v', 'o') + '/' + Q('v', 'i') + ' = <b>' + trimNum(rp.av, 4) + '</b>' + (D[n - 1].gin ? ': dispare divizorul de tensiune de la intrare.' : ': ultimul factor devine 1/' + Q('R', 'i') + '.')) + '</p>';
+  if (shown >= n && rp.dver) h += '<p class="rpok">✓ Produsul factorilor coincide cu rezolvarea completă a circuitului.' + (!rp.hasRef ? '' : vi ? ' Raportat la tensiunea generatorului, ' + Q('a', 'vg') + ' = ' + Q('v', OS()) + '/' + gname + ' = <b>' + trimNum(rp.avg, 4) + '</b>: ' + (D[n - 1].vig ? 'apare în plus divizorul de tensiune format de ' + rgx + ' cu rezistențele din grilă.' : 'ultimul factor devine 1/(' + rgx + ' + ' + Q('R', 'i') + ').') : ' Raportat la tensiunea de la intrare, ' + Q('a', 'v') + ' = ' + Q('v', OS()) + '/' + Q('v', 'i') + ' = <b>' + trimNum(rp.av, 4) + '</b>' + (D[n - 1].gin ? ': dispare divizorul de tensiune de la intrare.' : ': ultimul factor devine 1/' + Q('R', 'i') + '.')) + '</p>';
   h += '<p class="rpnote">Sensurile curenților sunt cele reale, ca în Figura 1.14 a cursului: la npn curentul intră în bază și în colector și iese prin emitor; la pnp, invers. Un clic pe un factor sau pe o etichetă arată zona din schemă.</p>';
   return '<div class="rp">' + h + '</div>';
 }
@@ -3046,7 +3060,7 @@ function buildFQ() {
   else if (q.peak < 0.99) h += '<p class="msg info">Domeniile de joasă și de înaltă frecvență sunt apropiate: maximul amplificării este ' + fqPct(q.peak) + ' din valoarea calculată în mijlocul benzii. Estimările prin constante de timp sunt mai puțin precise în acest caz.</p>';
   // caracteristica de frecvență
   var W = Math.max(280, Math.min(860, ($('why').clientWidth || 700) - 2));
-  h += '<figure class="fq-fig">' + fqPlot(q, W) + '<figcaption>Modulul amplificării ' + Q('v', 'o') + '/' + gname + ', din rezolvarea completă a circuitului cu toate capacitățile. Liniile verticale continue sunt frecvențele limită citite pe caracteristică (la −3 dB), iar cele întrerupte, estimările prin constante de timp. Liniuțele de pe axă arată 1/(2π' + rpName('τ') + ') pentru fiecare condensator.</figcaption></figure>';
+  h += '<figure class="fq-fig">' + fqPlot(q, W) + '<figcaption>Modulul amplificării ' + Q('v', OS()) + '/' + gname + ', din rezolvarea completă a circuitului cu toate capacitățile. Liniile verticale continue sunt frecvențele limită citite pe caracteristică (la −3 dB), iar cele întrerupte, estimările prin constante de timp. Liniuțele de pe axă arată 1/(2π' + rpName('τ') + ') pentru fiecare condensator.</figcaption></figure>';
   // joasă frecvență
   h += '<h3 class="fq-h3 fq-j">Joasă frecvență: constantele de timp de scurtcircuit</h3>';
   if (q.jf.length) {
