@@ -200,7 +200,7 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--rule-2);border-bottom-wid
     </aside>
   </main>
   <footer class="foot">
-    <p>Circuitul este cel din Figura 10.20: V<sub>CC</sub> = 6 V, R<sub>C1</sub> = 5.1 kΩ, R<sub>E2</sub> = 330 Ω, C<sub>1</sub> = 1 µF, celelalte condensatoare fiind scurtcircuite la semnal. Punctele statice rezultă din ecuațiile din curs, cu V<sub>BE</sub> = 0.6 V și curenții de bază neglijați. La semnal mic, r<sub>π</sub> = β·V<sub>T</sub>/I<sub>C</sub>, cu V<sub>T</sub> = 25 mV, iar tranzistoarele sunt descrise prin r<sub>π</sub> și β, fără rezistență de ieșire. Valoarea de pornire pentru R<sub>B</sub> este 100 kΩ.</p>
+    <p>Circuitul este cel din Figura 10.20: V<sub>CC</sub> = 6 V, R<sub>C1</sub> = 5.1 kΩ, R<sub>E2</sub> = 330 Ω, C<sub>1</sub> = 1 µF, celelalte condensatoare fiind scurtcircuite la semnal. Punctele statice rezultă din ecuațiile din curs, cu V<sub>BE</sub> = 0.6 V și curenții de bază neglijați. La semnal mic, r<sub>π</sub> = β·V<sub>T</sub>/I<sub>C</sub>, cu V<sub>T</sub> = 25 mV, iar tranzistoarele sunt descrise prin r<sub>π</sub> și β, fără rezistență de ieșire. Valorile de pornire ale celorlalte componente sunt cele din enunț (R<sub>C2</sub> = 510 Ω, R<sub>B</sub> = 100 kΩ).</p>
     <p>„Soluția exactă” este rezolvarea directă a schemei la semnal mic, cu teoremele lui Kirchhoff, fără a separa amplificatorul de bază de circuitul de reacție. Ea diferă foarte puțin de rezultatul teoriei reacției, care neglijează transmisia directă a semnalului prin circuitul de reacție, de la intrare spre ieșire.</p>
     <p><a href="../" style="color:inherit">Circuite electronice fundamentale: toate materialele interactive</a></p>
   </footer>
@@ -211,7 +211,7 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--rule-2);border-bottom-wid
 /* ---------- starea aplicației ---------- */
 const RFV = [5e3, 10e3, 20e3, 51e3, 100e3], RE1V = [330, 510, 680, 1e3], RGV = [50, 600, 1e3, 5e3, 10e3, 50e3], RLV = [1e3, 5.1e3, 10e3, 51e3, 100e3], RBV = [10e3, 47e3, 100e3, 470e3], RC2V = [510, 680, 820, 1e3];
 const FIX = { VCC: 6, VBE: 0.6, VT: 0.025, RC1: 5100, RE2: 330, C1: 1e-6 };
-const DEF = { rf: 2, re1: 3, beta: 200, rg: 0, rl: 3, rb: 2, rc2: 3 };
+const DEF = { rf: 2, re1: 3, beta: 200, rg: 0, rl: 3, rb: 2, rc2: 0 };
 const S = Object.assign({ st: 1 }, DEF);
 const STN = ['', 'Bucla de reacție', 'Semnul reacției', 'Topologia', 'Forma standard', '„Circuitul a” (ABM)', '„Circuitul f”', 'Rezultate'];
 let COL = null, D = null;
@@ -283,7 +283,7 @@ const SCEN = [
   ['Generator cu R_{g} mare: 50 kΩ', { rg: 5 }],
   ['Tranzistoare cu β = 50', { beta: 50 }],
   ['Sarcină de 1 kΩ', { rl: 0 }],
-  ['R_{C2} = 820 Ω', { rc2: 2 }],
+  ['R_{C2} = 1 kΩ', { rc2: 3 }],
 ];
 function buildControls() {
   $('#srcMain').innerHTML = srcHTML('rf') + srcHTML('re1') + srcHTML('beta');
